@@ -8,19 +8,18 @@ const MODES: { value: Exclude<LayoutMode, 'compact'>; label: string; Icon: IconT
   { value: 'focus', label: 'Focus', Icon: Focus },
 ]
 
-/** Floating pill for switching layout modes live. */
+/** Segmented pill for switching layout modes live. Lives inside the page's bottom dock. */
 export function ModeSwitcher() {
   const mode = useAppStore((s) => s.settings.layoutMode)
   const updateSettings = useAppStore((s) => s.updateSettings)
 
   return (
-    // Full-width rail so the pill can be centered without a transform. Brave already shortens the page while its footer is visible, so this stays on the page edge and drops when that footer is hidden.
-    <div data-boot="switcher" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center">
-      <div
-        role="radiogroup"
-        aria-label="Layout mode"
-        className="pointer-events-auto flex gap-1 rounded-full border bg-card/80 p-1 shadow-lg backdrop-blur"
-      >
+    <div
+      role="radiogroup"
+      aria-label="Layout mode"
+      data-boot="switcher"
+      className="pointer-events-auto flex gap-1 rounded-full border border-white/15 bg-card/80 p-1 shadow-xl shadow-black/20 backdrop-blur-xl"
+    >
         {MODES.map(({ value, label, Icon }) => {
           const active = value === (mode === 'compact' ? 'detailed' : mode)
           return (
@@ -46,7 +45,6 @@ export function ModeSwitcher() {
             </button>
           )
         })}
-      </div>
     </div>
   )
 }

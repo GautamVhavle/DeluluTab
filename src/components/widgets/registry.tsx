@@ -15,6 +15,8 @@ export const widgetRegistry: Record<WidgetKey, LazyExoticComponent<ComponentType
   aiLauncher: load(() => import('./AiLauncherWidget'), 'AiLauncherWidget'),
   weather: load(() => import('./WeatherWidget'), 'WeatherWidget'),
   quickApps: load(() => import('./QuickAppsWidget'), 'QuickAppsWidget'),
+  notes: load(() => import('./NotesWidget'), 'NotesWidget'),
+  todos: load(() => import('./TasksWidget'), 'TasksWidget'),
   news: load(() => import('./NewsWidget'), 'NewsWidget'),
   quotes: load(() => import('./QuotesWidget'), 'QuotesWidget'),
   tabStash: load(() => import('./TabStashWidget'), 'TabStashWidget'),

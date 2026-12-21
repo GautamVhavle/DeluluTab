@@ -3,9 +3,8 @@ import { Gear, ImageIcon, Moon, Sun } from '@/components/common/icons'
 import { Button } from '@/components/common/button'
 import { BackgroundEngine } from '@/components/background/BackgroundEngine'
 import { TabHeader } from '@/components/common/TabHeader'
+import { BottomDock } from '@/components/layout/BottomDock'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { ModeSwitcher } from '@/components/layout/ModeSwitcher'
-import { MiniAppsButton } from '@/components/quickapps/MiniAppsButton'
 import { useApplyAppearance } from '@/hooks/use-appearance'
 import { useApplyFont } from '@/hooks/use-font'
 import { useHydrated } from '@/hooks/use-hydrated'
@@ -13,6 +12,14 @@ import { useKeyboardChords } from '@/hooks/useKeyboardChords'
 import type { ChordEngineState } from '@/utils/chords'
 import { useApplyTheme, useIsDark } from '@/hooks/use-theme'
 import { useAppStore } from '@/store/useAppStore'
+import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
+import { Toaster } from '@/components/common/Toaster'
+import { CommandPalette } from '@/components/palette/CommandPalette'
+import { ShortcutsHelpDialog } from '@/components/palette/ShortcutsHelpDialog'
+import { Search as SearchIcon, SlidersHorizontal } from '@/components/common/icons'
+import { useUiShortcuts } from '@/hooks/useUiShortcuts'
+import { useUiStore } from '@/store/uiStore'
+import { isMac } from '@/utils/platform'
 import { onIdle } from '@/utils/idle'
 
 // Nothing below the first screen is in the opening bundle. Each of these loads when it is actually needed.
@@ -41,12 +48,31 @@ export default function App() {
   const [backgroundOpen, setBackgroundOpen] = useState(false)
 
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const setCommandOpen = useUiStore((s) => s.setCommandOpen)
+  const settingsRequest = useUiStore((s) => s.settingsRequest)
+  const backgroundRequest = useUiStore((s) => s.backgroundRequest)
+  useUiShortcuts()
+  useEffect(() => {
+    if (settingsRequest) setSettingsOpen(true)
+  }, [settingsRequest])
+  useEffect(() => {
+    if (backgroundRequest > 0) setBackgroundOpen(true)
+  }, [backgroundRequest])
   const isDark = useIsDark()
   const focusLayout = useAppStore((s) => s.settings.layoutMode) === 'focus'
+  const showNews = useAppStore((s) => s.widgets.news)
   const editingWidget = useAppStore((s) => s.customEditorId !== null)
+  const layoutEditing = useAppStore((s) => s.layoutEditing)
+  const setLayoutEditing = useAppStore((s) => s.setLayoutEditing)
 
   return (
-    <div className="flex min-h-full flex-col text-slate-900 transition-colors dark:text-slate-100">
+    <div className="flex min-h-[100dvh] flex-col text-slate-900 transition-colors dark:text-slate-100">
+      <a
+        href="#main-content"
+        className="sr-only z-[70] rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Skip to content
+      </a>
       <ChordLayer state={chordState} />
       {hydrated && (
         <>
@@ -54,10 +80,35 @@ export default function App() {
           <header data-boot="header" className="wallpaper-ink flex items-center justify-between px-6 py-4">
             <TabHeader />
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Settings">
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                aria-label="Open command palette"
+                title={`Command palette (${isMac() ? '⌘K' : 'Ctrl+K'})`}
+                className="mr-1 hidden items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-xl outline-none transition-colors hover:bg-white/20 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+              >
+                <SearchIcon className="h-3.5 w-3.5" aria-hidden />
+                <span>Jump to…</span>
+                <kbd className="ml-1 font-mono text-[10px] opacity-70">{isMac() ? '⌘K' : 'Ctrl K'}</kbd>
+              </button>
+              <Button variant="ghost" size="icon" onClick={() => setCommandOpen(true)} aria-label="Open command palette" className="sm:hidden">
+                <SearchIcon />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setLayoutEditing(!layoutEditing)}
+                aria-label={layoutEditing ? 'Finish customizing layout' : 'Customize layout'}
+                aria-pressed={layoutEditing}
+                title={layoutEditing ? 'Finish customizing layout' : 'Customize layout'}
+                className={layoutEditing ? 'bg-primary/20 text-primary' : undefined}
+              >
+                <SlidersHorizontal />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Settings" title="Settings">
                 <Gear />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => setBackgroundOpen(true)} aria-label="Background">
+              <Button variant="ghost" size="icon" onClick={() => setBackgroundOpen(true)} aria-label="Background" title="Background">
                 <ImageIcon />
               </Button>
               <Button
@@ -65,16 +116,19 @@ export default function App() {
                 size="icon"
                 onClick={() => updateSettings({ theme: isDark ? 'light' : 'dark' })}
                 aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+                title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
               >
                 {isDark ? <Sun /> : <Moon />}
               </Button>
             </div>
           </header>
 
-          <div data-boot="dashboard" className="flex flex-1 flex-col pb-6">
-            <DashboardLayout />
-          </div>
-          {!focusLayout && <DeferredNews />}
+          <main id="main-content" className="flex flex-1 flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+            <div data-boot="dashboard" className="flex flex-1 flex-col">
+              <DashboardLayout />
+            </div>
+            {!focusLayout && showNews && <DeferredNews />}
+          </main>
 
           <MountOnFirstOpen open={settingsOpen}>
             <SettingsDialog
@@ -89,16 +143,11 @@ export default function App() {
           <MountOnFirstOpen open={backgroundOpen}>
             <BackgroundSettings open={backgroundOpen} onOpenChange={setBackgroundOpen} />
           </MountOnFirstOpen>
-          <a
-            href="https://gautamvhavle.xyz/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fixed bottom-4 left-4 z-40 rounded-full border border-white/20 bg-white/40 px-3 py-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-xl transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/10 dark:bg-white/10"
-          >
-            made with ❤️ by <span className="font-bold text-foreground">Gautam Vhavle</span>
-          </a>
-          <ModeSwitcher />
-          <MiniAppsButton />
+          <BottomDock />
+          <Toaster />
+          <WelcomeDialog />
+          <CommandPalette />
+          <ShortcutsHelpDialog />
           {editingWidget && (
             <Suspense fallback={null}>
               <CustomWidgetEditor />
@@ -117,9 +166,7 @@ function DeferredNews() {
   if (!show) return null
   return (
     <Suspense fallback={null}>
-      <div className="pb-20">
-        <NewsRail />
-      </div>
+      <NewsRail />
     </Suspense>
   )
 }

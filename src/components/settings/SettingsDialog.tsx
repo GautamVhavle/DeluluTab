@@ -1,9 +1,9 @@
-import { lazy, Suspense, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import type { IconType } from 'react-icons'
-import { Clock, Export, Info, Keyboard, Palette, Quote, Widgets } from '@/components/common/icons'
 import { cn } from '@/utils/cn'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/common/dialog'
+import { SETTINGS_SECTIONS, type SettingsTab } from '@/config/settingsSections'
+import { useOverlayPresence, useUiStore } from '@/store/uiStore'
 
 const GeneralPanel = lazy(() => import('./GeneralPanel').then((m) => ({ default: m.GeneralPanel })))
 const AppearancePanel = lazy(() => import('./AppearancePanel').then((m) => ({ default: m.AppearancePanel })))
@@ -13,17 +13,9 @@ const WidgetsPanel = lazy(() => import('./WidgetsPanel').then((m) => ({ default:
 const ChordsPanel = lazy(() => import('@/components/chords/ChordsPanel').then((m) => ({ default: m.ChordsPanel })))
 const BackupPanel = lazy(() => import('./BackupPanel').then((m) => ({ default: m.BackupPanel })))
 
-export type SettingsTab = 'general' | 'appearance' | 'clock' | 'quotes' | 'widgets' | 'chords' | 'backup'
+export type { SettingsTab }
 
-const TABS: { id: SettingsTab; label: string; title: string; Icon: IconType }[] = [
-  { id: 'general', label: 'General', title: 'General & metadata', Icon: Info },
-  { id: 'appearance', label: 'Appearance', title: 'Appearance & layout', Icon: Palette },
-  { id: 'clock', label: 'Clock', title: 'Clock', Icon: Clock },
-  { id: 'quotes', label: 'Quotes', title: 'Quotes', Icon: Quote },
-  { id: 'widgets', label: 'Widgets', title: 'Widgets', Icon: Widgets },
-  { id: 'chords', label: 'Chords', title: 'Chords & shortcuts', Icon: Keyboard },
-  { id: 'backup', label: 'Backup & reset', title: 'Backup & reset', Icon: Export },
-]
+const TABS = SETTINGS_SECTIONS
 
 interface Props {
   open: boolean
@@ -34,8 +26,18 @@ interface Props {
 
 /** Settings in one place. The backdrop is only lightly dimmed so appearance changes stay visible as you make them. */
 export function SettingsDialog({ open, onOpenChange, onOpenBackground }: Props) {
+  useOverlayPresence('settings', open)
   const [tab, setTab] = useState<SettingsTab>('general')
+  const request = useUiStore((s) => s.settingsRequest)
+  const consumeRequest = useUiStore((s) => s.consumeSettingsRequest)
   const current = TABS.find((t) => t.id === tab)!
+
+  useEffect(() => {
+    if (!request || !open) return
+    const next = TABS.find((t) => t.id === request.tab)
+    if (next) setTab(next.id)
+    consumeRequest()
+  }, [request, open, consumeRequest])
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const index = TABS.findIndex((t) => t.id === tab)
@@ -110,7 +112,7 @@ export function SettingsDialog({ open, onOpenChange, onOpenBackground }: Props) 
               <h2 className="mb-6 text-lg font-semibold tracking-tight">{current.title}</h2>
               <Suspense fallback={<div aria-hidden className="h-40 animate-pulse rounded-2xl bg-secondary/50" />}>
                 {tab === 'general' && <GeneralPanel />}
-                {tab === 'appearance' && <AppearancePanel onOpenBackground={onOpenBackground} />}
+                {tab === 'appearance' && <AppearancePanel onOpenBackground={onOpenBackground} onClose={() => onOpenChange(false)} />}
                 {tab === 'clock' && <ClockPanel />}
                 {tab === 'quotes' && <QuotesPanel />}
                 {tab === 'widgets' && <WidgetsPanel onClose={() => onOpenChange(false)} />}

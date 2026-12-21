@@ -35,6 +35,8 @@ export type BackgroundRotation = 'off' | 'newtab' | '1m' | '5m' | '15m' | '1h'
 export type ChordTrigger = string
 
 export interface Settings {
+  /** False until the first-run welcome is finished or skipped. */
+  onboarded: boolean
   theme: Theme
   layoutMode: LayoutMode
   backgroundSource: BackgroundSource
@@ -177,7 +179,7 @@ export interface AiPreset {
 
 export type QuickAppsTab = 'notes' | 'todos' | 'calc'
 
-export type WidgetKey = 'clock' | 'weather' | 'search' | 'aiLauncher' | 'news' | 'quotes' | 'quickApps' | 'tabStash' | 'github' | 'pomodoro' | 'spotify'
+export type WidgetKey = 'clock' | 'weather' | 'search' | 'aiLauncher' | 'news' | 'quotes' | 'quickApps' | 'notes' | 'todos' | 'tabStash' | 'github' | 'pomodoro' | 'spotify'
 export type WidgetsState = Record<WidgetKey, boolean>
 
 /** One cell in the dashboard grid. Coordinates are in grid units, not pixels. */

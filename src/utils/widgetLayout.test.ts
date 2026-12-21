@@ -53,8 +53,8 @@ describe('widget catalog', () => {
     }
   })
 
-  it('shows only the core widgets out of the box', () => {
-    expect(Object.entries(DEFAULT_WIDGETS).filter(([, on]) => on).map(([key]) => key).sort()).toEqual(['clock', 'quickApps', 'quotes', 'search', 'weather'])
+  it('shows only the core widgets and news out of the box', () => {
+    expect(Object.entries(DEFAULT_WIDGETS).filter(([, on]) => on).map(([key]) => key).sort()).toEqual(['clock', 'news', 'quickApps', 'quotes', 'search', 'weather'])
     expect(WIDGET_CATALOG.filter((w) => !w.optional).map((w) => w.key).sort()).toEqual(['clock', 'quickApps', 'quotes', 'search', 'weather'])
   })
 

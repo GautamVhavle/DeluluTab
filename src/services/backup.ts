@@ -193,6 +193,8 @@ function parseSettings(raw: unknown, warnings: string[]): Settings {
     } else warnings.push('The saved weather location was invalid and was reset to automatic.')
   }
   return {
+    // Older backups predate onboarding; importing one should not replay the welcome tour.
+    onboarded: bool(r.onboarded, true),
     theme: oneOf(r.theme, ['dark', 'light', 'dynamic'], d.theme),
     layoutMode: oneOf(r.layoutMode === 'compact' ? 'detailed' : r.layoutMode, ['detailed', 'focus'], d.layoutMode === 'compact' ? 'detailed' : d.layoutMode),
     backgroundSource: backgroundChoice(r, d.backgroundSource),

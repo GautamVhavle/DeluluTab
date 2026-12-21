@@ -11,6 +11,7 @@ import { createSettingsSlice } from './slices/settingsSlice'
 import { MAX_NOTES_LENGTH, MAX_TODO_LENGTH } from './slices/shared'
 import { createStashSlice } from './slices/stashSlice'
 import { createWidgetSlice } from './slices/widgetSlice'
+import { mergePersistedState } from './sanitize'
 
 export type { ImportedConfig }
 export { MAX_NOTES_LENGTH, MAX_TODO_LENGTH }
@@ -30,7 +31,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: STORAGE_KEY,
-      version: 11,
+      version: 12,
       // v1 chords carried a URL; v2 chords point at a shortcut. Re-link by URL, drop the unmatched.
       migrate: async (persisted, version) => {
         const state = (persisted ?? {}) as Record<string, any>
@@ -106,6 +107,11 @@ export const useAppStore = create<AppState>()(
         if (version < 11 && state.settings?.layoutMode === 'detailed') {
           state.settings = { ...state.settings, layoutMode: 'focus' }
         }
+        // v12: the news rail used to show in Detailed regardless of its switch. It is now a real toggle,
+        // on by default, so existing installs keep seeing it until they choose otherwise.
+        if (version < 12 && state.widgets) {
+          state.widgets = { ...state.widgets, news: true }
+        }
         return state as AppState
       },
       // Settings sync across devices; notes, tasks, stashes and custom widgets stay on this device.
@@ -124,19 +130,8 @@ export const useAppStore = create<AppState>()(
         todos: s.todos,
         stashes: s.stashes,
       }),
-      // Shallow-merge each slice so keys added in future versions get their defaults.
-      merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<AppState>
-        return {
-          ...current,
-          ...p,
-          settings: { ...current.settings, ...p.settings },
-          widgets: { ...current.widgets, ...p.widgets },
-          widgetLayouts: p.widgetLayouts ? { ...current.widgetLayouts, ...p.widgetLayouts } : current.widgetLayouts,
-          customWidgets: p.customWidgets ?? current.customWidgets,
-          miniApps: p.miniApps ?? current.miniApps,
-        }
-      },
+      // Rebuild the hydrated state defensively so a damaged or older blob can never crash the page.
+      merge: (persisted, current) => mergePersistedState(persisted, current),
     },
   ),
 )

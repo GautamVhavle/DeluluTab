@@ -22,7 +22,7 @@ export function WidgetsPanel({ onClose }: { onClose: () => void }) {
     <div className="grid gap-7">
       <Section title="Optional widgets">
         <ul className="divide-y rounded-xl border">
-          {WIDGET_CATALOG.filter((entry) => entry.optional && entry.key !== 'news').map((entry) => {
+          {WIDGET_CATALOG.filter((entry) => entry.optional).map((entry) => {
             const Icon = WIDGET_ICONS[entry.key]
             return (
               <li key={entry.key} className="flex items-center justify-between gap-3 px-3 py-2">

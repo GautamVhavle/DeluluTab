@@ -18,6 +18,7 @@ const prefers12h = () => {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  onboarded: false,
   theme: 'dark',
   layoutMode: 'focus',
   backgroundSource: 'video',

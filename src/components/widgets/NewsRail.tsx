@@ -29,7 +29,7 @@ export function NewsRail() {
   }, [available, filter])
 
   return (
-    <section aria-label="News" className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6">
+    <section aria-label="News" aria-busy={loading && shown.length === 0} className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <h2 className="mr-1 text-sm font-semibold wallpaper-ink">News</h2>
         <div role="radiogroup" aria-label="News categories" className="flex flex-wrap gap-1.5">
@@ -44,9 +44,25 @@ export function NewsRail() {
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-2xl border border-white/15 bg-white/75 px-4 py-8 text-sm text-muted-foreground shadow-lg backdrop-blur-xl dark:bg-slate-950/75">
-          {error || (loading ? 'Loading headlines…' : 'No headlines in this category right now.')}
-        </p>
+        loading && !error ? (
+          <ul aria-hidden className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((key) => (
+              <li key={key} className="overflow-hidden rounded-2xl border border-white/15 bg-white/75 shadow-lg backdrop-blur-xl dark:bg-slate-950/75">
+                <div className="aspect-video w-full animate-pulse bg-secondary/60" />
+                <div className="grid gap-2 p-4">
+                  <div className="h-2.5 w-24 animate-pulse rounded-full bg-secondary/70" />
+                  <div className="h-4 w-4/5 animate-pulse rounded bg-secondary/70" />
+                  <div className="h-3 w-full animate-pulse rounded bg-secondary/50" />
+                  <div className="h-3 w-2/3 animate-pulse rounded bg-secondary/50" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-2xl border border-white/15 bg-white/75 px-4 py-8 text-sm text-muted-foreground shadow-lg backdrop-blur-xl dark:bg-slate-950/75">
+            {error || 'No headlines in this category right now.'}
+          </p>
+        )
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((story) => (

@@ -1,10 +1,11 @@
 import { useRef } from 'react'
 import type { IconType } from 'react-icons'
-import { Focus, ImageIcon, LayoutGrid } from '@/components/common/icons'
+import { Focus, ImageIcon, LayoutGrid, Restore, SlidersHorizontal } from '@/components/common/icons'
 import { ACCENT_PRESETS, FONT_SCALE_STEP, MAX_FONT_SCALE, MIN_FONT_SCALE } from '@/config/appearance'
 import { useIsDark } from '@/hooks/use-theme'
 import { cn } from '@/utils/cn'
 import { useAppStore, type LayoutMode } from '@/store/useAppStore'
+import { useUiStore } from '@/store/uiStore'
 import { Button } from '@/components/common/button'
 import { Switch } from '@/components/common/switch'
 import { FontPicker } from './FontPicker'
@@ -15,13 +16,16 @@ const LAYOUTS: { value: Exclude<LayoutMode, 'compact'>; label: string; hint: str
   { value: 'focus', label: 'Focus', hint: 'Clock, search and timer', Icon: Focus },
 ]
 
-export function AppearancePanel({ onOpenBackground }: { onOpenBackground: () => void }) {
+export function AppearancePanel({ onOpenBackground, onClose }: { onOpenBackground: () => void; onClose?: () => void }) {
   const theme = useAppStore((s) => s.settings.theme)
   const layout = useAppStore((s) => s.settings.layoutMode)
   const fontScale = useAppStore((s) => s.settings.fontScale)
   const accent = useAppStore((s) => s.settings.accent)
   const showLogos = useAppStore((s) => s.settings.showLogos)
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const setLayoutEditing = useAppStore((s) => s.setLayoutEditing)
+  const resetWidgetLayouts = useAppStore((s) => s.resetWidgetLayouts)
+  const toast = useUiStore((s) => s.toast)
   const isDark = useIsDark()
 
   const dynamic = theme === 'dynamic'
@@ -63,6 +67,28 @@ export function AppearancePanel({ onOpenBackground }: { onOpenBackground: () => 
               <span className="text-[11px] leading-tight text-muted-foreground">{hint}</span>
             </button>
           ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setLayoutEditing(true)
+              onClose?.()
+            }}
+          >
+            <SlidersHorizontal /> Customize layout
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              resetWidgetLayouts()
+              toast('Layouts reset to their default arrangement.', 'success')
+            }}
+          >
+            <Restore /> Reset layouts
+          </Button>
         </div>
       </Section>
 

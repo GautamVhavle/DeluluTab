@@ -466,6 +466,26 @@ export function nudgeWidget(items: WidgetPlacement[], id: string, direction: Nud
   return compactVertical(items.map((item) => next.get(item.i)!))
 }
 
+/** Turns layouts handed back by the grid into clean, clamped placements for the widgets that are visible. */
+export function sanitizeModeLayouts(raw: Record<string, unknown> | undefined, visibleIds: string[], customIds: string[]): ModeLayouts {
+  const allowed = new Set(customIds)
+  const visible = new Set(visibleIds)
+  const result = emptyLayouts()
+  for (const bp of GRID_BREAKPOINT_KEYS) {
+    const items = raw?.[bp]
+    if (!Array.isArray(items)) continue
+    const seen = new Set<string>()
+    for (const item of items.slice(0, 60)) {
+      if (!isObject(item)) continue
+      const placed = normalizePlacement(item, GRID_COLS[bp], allowed)
+      if (!placed || !visible.has(placed.i) || seen.has(placed.i)) continue
+      seen.add(placed.i)
+      result[bp].push(placed)
+    }
+  }
+  return result
+}
+
 export function stripGridId(layouts: WidgetLayouts, gridId: string): WidgetLayouts {
   const next: WidgetLayouts = {}
   for (const mode of ['compact', 'detailed', 'focus'] as const) {

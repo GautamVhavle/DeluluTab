@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, type IconType } from '@/components/common/icons'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Check, ChevronDown, Clock, type IconType } from '@/components/common/icons'
 import { PlatformLogo } from '@/components/common/PlatformLogo'
 import { AI_PROVIDERS, aiProviderById } from '@/config/aiProviders'
 import { engineById, SEARCH_ENGINES } from '@/config/searchEngines'
@@ -7,6 +8,7 @@ import { navigateTo } from '@/utils/navigate'
 import { isMac } from '@/utils/platform'
 import { cn } from '@/utils/cn'
 import { useAppStore } from '@/store/useAppStore'
+import { clearSearchHistory, readSearchHistory, rememberSearch, type SearchHistoryEntry } from '@/services/searchHistory'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,8 +56,15 @@ export function SearchBarWidget({ mode }: WidgetProps) {
   const compact = mode === 'compact'
   const roomy = !compact
 
+  const formRef = useRef<HTMLFormElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState(false)
+  const [query, setQuery] = useState('')
+  const [history, setHistory] = useState<SearchHistoryEntry[]>(() => readSearchHistory())
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [panelPos, setPanelPos] = useState<{ top: number; left: number; width: number } | null>(null)
+
   const toggleMode = useCallback(() => updateSettings({ commandMode: asking ? 'web' : 'ai' }), [asking, updateSettings])
   useFocusShortcuts(input, toggleMode)
   useEffect(() => {
@@ -75,15 +84,58 @@ export function SearchBarWidget({ mode }: WidgetProps) {
   const targetSite = asking ? provider.site : engine.site
   const targetIcon = asking ? provider.glyph : engine.icon
 
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return history.filter((entry) => !q || entry.query.toLowerCase().includes(q)).slice(0, 6)
+  }, [history, query])
+  const showHistory = focused && matches.length > 0
+
+  const placePanel = useCallback(() => {
+    const el = input.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    setPanelPos({ top: rect.bottom + 8, left: rect.left, width: rect.width })
+  }, [])
+
+  useEffect(() => {
+    if (!showHistory) return
+    placePanel()
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (formRef.current?.contains(target) || panelRef.current?.contains(target)) return
+      setFocused(false)
+    }
+    const onMove = () => placePanel()
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('resize', onMove)
+    window.addEventListener('scroll', onMove, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('resize', onMove)
+      window.removeEventListener('scroll', onMove, true)
+    }
+  }, [showHistory, placePanel])
+
+  useEffect(() => setHistoryIndex(-1), [query])
+
+  const go = (raw: string) => {
+    const q = raw.trim()
+    if (!q) return
+    setHistory(rememberSearch({ query: q, mode: asking ? 'ai' : 'web', target: targetName }))
+    setQuery('')
+    setFocused(false)
+    setHistoryIndex(-1)
+    navigateTo(asking ? provider.url(q) : engine.url(q))
+  }
+
   return (
     <form
+      ref={formRef}
       role="search"
       className="flex h-full w-full flex-col justify-center gap-2"
       onSubmit={(e) => {
         e.preventDefault()
-        const q = new FormData(e.currentTarget).get('q')?.toString().trim()
-        if (!q) return
-        navigateTo(asking ? provider.url(q) : engine.url(q))
+        go(query)
       }}
     >
       <div
@@ -153,15 +205,50 @@ export function SearchBarWidget({ mode }: WidgetProps) {
           name="q"
           autoFocus
           autoComplete="off"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           aria-label={asking ? `Ask ${targetName}` : `Search with ${targetName}`}
+          aria-autocomplete="list"
+          aria-expanded={showHistory}
+          aria-controls={showHistory ? 'search-history-list' : undefined}
+          aria-activedescendant={showHistory && historyIndex >= 0 ? `search-history-${historyIndex}` : undefined}
           placeholder={asking ? `Ask ${targetName}…` : `Search with ${targetName}…`}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={() => {
+            setFocused(true)
+            setHistory(readSearchHistory())
+          }}
+          onBlur={(e) => {
+            const next = e.relatedTarget as Node | null
+            if (formRef.current?.contains(next) || panelRef.current?.contains(next)) return
+            setFocused(false)
+          }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') e.currentTarget.blur()
+            if (e.key === 'Escape') {
+              setFocused(false)
+              e.currentTarget.blur()
+              return
+            }
             if (e.key === 'Tab' && !e.altKey && !e.metaKey && !e.ctrlKey) {
               e.preventDefault()
               toggleMode()
+              return
+            }
+            if (showHistory) {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault()
+                setHistoryIndex((index) => (index + 1) % matches.length)
+                return
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault()
+                setHistoryIndex((index) => (index <= 0 ? matches.length - 1 : index - 1))
+                return
+              }
+              if (e.key === 'Enter' && historyIndex >= 0 && matches[historyIndex]) {
+                e.preventDefault()
+                go(matches[historyIndex].query)
+                return
+              }
             }
           }}
           className={cn('min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground', roomy ? 'py-1.5' : 'py-1')}
@@ -177,6 +264,55 @@ export function SearchBarWidget({ mode }: WidgetProps) {
         <p className="px-1 text-xs text-muted-foreground">
           <kbd className="font-mono">/</kbd> focuses · <kbd className="font-mono">Tab</kbd> or <kbd className="font-mono">{isMac() ? '⌥S' : 'Alt+S'}</kbd> switches search and AI
         </p>
+      )}
+
+      {showHistory && panelPos && createPortal(
+        <div
+          ref={panelRef}
+          style={{ position: 'fixed', top: panelPos.top, left: panelPos.left, width: Math.max(panelPos.width, 280), zIndex: 65 }}
+          className="overflow-hidden rounded-2xl border border-black/10 bg-card/95 shadow-2xl shadow-black/25 backdrop-blur-xl dark:border-white/15"
+        >
+          <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Recent searches</p>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                clearSearchHistory()
+                setHistory([])
+              }}
+              className="rounded text-[11px] text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Clear
+            </button>
+          </div>
+          <ul id="search-history-list" role="listbox" aria-label="Recent searches" className="max-h-64 overflow-y-auto p-1.5">
+            {matches.map((item, index) => (
+              <li key={`${item.mode}-${item.query}`}>
+                <button
+                  type="button"
+                  id={`search-history-${index}`}
+                  role="option"
+                  aria-selected={historyIndex === index}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setHistoryIndex(index)}
+                  onClick={() => go(item.query)}
+                  className={cn(
+                    'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm outline-none transition-colors',
+                    historyIndex === index ? 'bg-primary/15 text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                  )}
+                >
+                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{item.query}</span>
+                  <span className="shrink-0 rounded-full bg-secondary/80 px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+                    {item.mode === 'ai' ? 'Ask' : 'Search'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>,
+        document.body,
       )}
     </form>
   )

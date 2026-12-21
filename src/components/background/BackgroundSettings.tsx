@@ -14,6 +14,7 @@ import { useBackgroundLibrary } from '@/store/useBackgroundLibrary'
 import { Button } from '@/components/common/button'
 import { Input } from '@/components/common/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/common/sheet'
+import { useOverlayPresence } from '@/store/uiStore'
 
 const SOURCES: { value: BackgroundSource; label: string }[] = [
   { value: 'solid', label: 'Colour' },
@@ -41,6 +42,7 @@ const selectClass =
   'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
 
 export function BackgroundSettings({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  useOverlayPresence('background', open)
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent aria-describedby="bg-settings-desc">

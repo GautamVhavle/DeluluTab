@@ -104,11 +104,25 @@
     @apply h-full;
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     /* font-sans and the size on <body> itself: Chrome gives extension pages a body font and `font-size: 75%` of its own,
        which would otherwise win over what <html> sets, ignore the font picker and shrink any text that inherits its size. */
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 1rem;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
   }
 
   /* Type that sits on the wallpaper follows the wallpaper. Cards keep the theme, on their own plate. */
@@ -122,6 +136,23 @@
     --muted-foreground: hsl(215 20.2% 80%);
     color: var(--foreground);
     text-shadow: 0 1px 16px rgb(0 0 0 / 0.45);
+  }
+}
+
+/* Small keycap used in hints and onboarding. */
+@layer components {
+  kbd.kbd {
+    display: inline-grid;
+    min-width: 1.35rem;
+    place-items: center;
+    border-radius: 0.35rem;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    padding: 0.05rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, currentColor 88%, transparent);
   }
 }
 
@@ -222,10 +253,48 @@
 }
 
 /* Unlayered on purpose: the grid library's stylesheet is unlayered too, and a rule inside
-   @layer would lose to it. Widgets are a fixed size; the corner grip must never come back. */
+   @layer would lose to it. The corner grip only appears while the layout is being edited. */
 .react-grid-item > .react-resizable-handle {
   display: none !important;
   pointer-events: none !important;
+}
+
+.widget-grid.is-editing .widget-body {
+  pointer-events: none;
+  user-select: none;
+}
+.widget-grid.is-editing .react-grid-item > .widget-card {
+  cursor: grab;
+}
+.widget-grid.is-editing .react-grid-item.react-draggable-dragging > .widget-card {
+  cursor: grabbing;
+}
+.widget-grid.is-editing .react-grid-item.react-draggable-dragging,
+.widget-grid.is-editing .react-grid-item.resizing {
+  z-index: 30;
+}
+.widget-grid.is-editing .react-grid-item > .react-resizable-handle {
+  display: block !important;
+  pointer-events: auto !important;
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 25;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 2px solid var(--background);
+  background: var(--primary);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  cursor: se-resize;
+}
+.widget-grid.is-editing .react-grid-item > .react-resizable-handle::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background:
+    radial-gradient(circle at 70% 70%, white 1.1px, transparent 1.5px),
+    radial-gradient(circle at 30% 30%, white 1.1px, transparent 1.5px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -236,6 +305,9 @@
     animation: boot-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
   }
   [data-boot='switcher'] {
+    animation: boot-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+  [data-boot='dock'] > .dock-row {
     animation: boot-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
   }
 }

@@ -27,6 +27,7 @@ export const createSessionSlice: StateCreator<AppState, [], [], SessionSlice> = 
   restoreDefaults: ({ clearNotes = false } = {}) =>
     set((s) => ({
       ...createDefaultConfig(),
+      settings: { ...createDefaultConfig().settings, onboarded: true },
       notes: clearNotes ? '' : s.notes,
       todos: clearNotes ? [] : s.todos,
       stashes: clearNotes ? [] : s.stashes,

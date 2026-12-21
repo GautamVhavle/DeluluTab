@@ -7,6 +7,7 @@ import { WIDGET_FRAME_SANDBOX, WIDGET_MESSAGE, widgetSandboxUrl } from '@/servic
 import { cn } from '@/utils/cn'
 import { useIsDark } from '@/hooks/use-theme'
 import { useAppStore } from '@/store/useAppStore'
+import { useOverlayPresence } from '@/store/uiStore'
 
 const SANDBOX_URL = widgetSandboxUrl()
 
@@ -32,6 +33,7 @@ const isBuiltin = (id: string): id is BuiltinId => id in PANELS
 
 /** Launchpad of mini apps. Built-in tools, plus HTML apps the user writes. */
 export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useOverlayPresence('mini-apps', open)
   const [active, setActive] = useState<string | null>(null)
   const miniApps = useAppStore((s) => s.miniApps)
 

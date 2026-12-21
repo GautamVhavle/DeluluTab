@@ -6,6 +6,7 @@ import { Input } from '@/components/common/input'
 import { MAX_WIDGET_CODE, MAX_WIDGET_NAME } from '@/utils/widgetLayout'
 import { cn } from '@/utils/cn'
 import { useAppStore } from '@/store/useAppStore'
+import { useOverlayPresence } from '@/store/uiStore'
 import { CustomCodeWidget } from './CustomCodeWidget'
 
 const TABS = [
@@ -25,6 +26,7 @@ export function CustomWidgetEditor() {
   const update = useAppStore((s) => s.updateCustomWidget)
   const remove = useAppStore((s) => s.removeCustomWidget)
   const close = useAppStore((s) => s.setCustomEditorId)
+  useOverlayPresence('custom-editor', widget !== null)
   const [tab, setTab] = useState<CodeTab>('html')
   const [confirming, setConfirming] = useState(false)
 

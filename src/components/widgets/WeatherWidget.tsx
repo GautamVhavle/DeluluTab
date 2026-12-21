@@ -12,6 +12,7 @@ import {
   LocateFixed,
   MapPin,
   Moon,
+  RefreshCw,
   Search,
   Sun,
   Wind,
@@ -217,7 +218,20 @@ export function WeatherWidget({ mode }: WidgetProps) {
             </div>
           </>
         ) : coords ? (
-          <p className="animate-pulse text-muted-foreground">Loading weather…</p>
+          <div aria-busy="true" aria-label="Loading weather" className="grid gap-3">
+            <div className="flex items-center justify-between">
+              <span className="h-4 w-24 animate-pulse rounded-full bg-foreground/10" />
+              <span className="h-4 w-12 animate-pulse rounded-full bg-foreground/10" />
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-foreground/10" />
+              <span className="grid flex-1 gap-2">
+                <span className="h-8 w-20 animate-pulse rounded bg-foreground/10" />
+                <span className="h-3 w-32 animate-pulse rounded-full bg-foreground/10" />
+                <span className="h-2.5 w-44 animate-pulse rounded-full bg-foreground/10" />
+              </span>
+            </div>
+          </div>
         ) : (
           <>
             <p className="text-muted-foreground">The weather needs your city.</p>
@@ -274,7 +288,18 @@ export function WeatherWidget({ mode }: WidgetProps) {
           {location === null && <span className="shrink-0 text-[10px] font-normal uppercase tracking-wide text-muted-foreground">auto</span>}
           <Search className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
         </button>
-        <UnitToggle unit={unit} onChange={setUnit} />
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={refresh}
+            aria-label="Refresh weather"
+            title="Refresh weather"
+            className="rounded-md p-1 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} aria-hidden />
+          </button>
+          <UnitToggle unit={unit} onChange={setUnit} />
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 items-center justify-between gap-4">
