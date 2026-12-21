@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, Copy, Edit, ExternalLink, Spotify } from '@/components/common/icons'
 import { WidgetSetup, WidgetSkeleton } from '@/components/widgets/WidgetFeedback'
 import { useCachedResource } from '@/hooks/useCachedResource'
 import { useIntegration } from '@/hooks/useIntegration'
 import { connectSpotify, disconnectSpotify, fetchNowPlaying, isSpotifyConnected, spotifyRedirectUri } from '@/services/spotify'
 import { cn } from '@/utils/cn'
+import { playbackProgress } from '@/utils/nowPlaying'
+import { useNow } from './clocks/useNow'
 import type { WidgetProps } from './types'
 
 const TTL_MS = 15_000
@@ -32,10 +34,15 @@ function RedirectUri({ uri }: { uri: string }) {
           aria-label="Copy redirect URI"
           className="rounded p-1 outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => {
-            void navigator.clipboard.writeText(uri).then(() => {
-              setCopied(true)
-              window.setTimeout(() => setCopied(false), 1500)
-            })
+            void navigator.clipboard
+              .writeText(uri)
+              .then(() => {
+                setCopied(true)
+                window.setTimeout(() => setCopied(false), 1500)
+              })
+              .catch(() => {
+                // Clipboard can be blocked; the URI is still selectable.
+              })
           }}
         >
           {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -51,11 +58,28 @@ export function SpotifyWidget({ mode }: WidgetProps) {
   const [editing, setEditing] = useState(false)
   const compact = mode === 'compact'
   const redirectUri = spotifyRedirectUri()
-  const { data, error, loading, refresh } = useCachedResource(
+  const { data, error, loading, updatedAt, refresh } = useCachedResource(
     connected && !editing ? `spotify:${fingerprint(values.clientId + values.refreshToken)}` : null,
     (signal) => fetchNowPlaying(signal),
     TTL_MS,
   )
+  const now = useNow(Boolean(data?.playing))
+
+  // Track changes and progress stay live while the tab is open; returning to the tab catches up at once.
+  useEffect(() => {
+    if (!connected || editing) return
+    const id = window.setInterval(() => {
+      if (!document.hidden) refresh()
+    }, TTL_MS)
+    const onVisible = () => {
+      if (!document.hidden) refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [connected, editing, refresh])
 
   if (!ready) return <WidgetSkeleton label="Loading Spotify" />
 
@@ -116,7 +140,8 @@ export function SpotifyWidget({ mode }: WidgetProps) {
     )
   }
 
-  const fraction = data && data.durationMs > 0 ? Math.min(1, data.progressMs / data.durationMs) : 0
+  const progress = data ? playbackProgress(data, updatedAt, now.getTime()) : null
+  const fraction = progress?.fraction ?? 0
 
   return (
     <div className="flex h-full min-h-0 flex-col justify-center gap-3">
@@ -159,7 +184,7 @@ export function SpotifyWidget({ mode }: WidgetProps) {
                   <div className="h-full rounded-full bg-[#1DB954]" style={{ width: `${fraction * 100}%` }} />
                 </div>
                 <p className="mt-1 flex justify-between text-[10px] tabular-nums text-muted-foreground">
-                  <span>{clock(data.progressMs)}</span>
+                  <span>{clock(progress?.progressMs ?? 0)}</span>
                   <span>{clock(data.durationMs)}</span>
                 </p>
               </div>

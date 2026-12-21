@@ -99,8 +99,14 @@ export async function connectSpotify(clientId: string): Promise<void> {
   } catch (err) {
     throw new SpotifyError(`Spotify sign-in did not finish. ${(err as Error).message || ''}`.trim(), 'auth')
   }
-  const params = returned ? new URL(returned).searchParams : null
-  if (!params || params.get('state') !== state) throw new SpotifyError('Spotify sign-in did not finish.', 'auth')
+  let parsed: URL
+  try {
+    parsed = new URL(returned ?? '')
+  } catch {
+    throw new SpotifyError('Spotify sign-in did not finish.', 'auth')
+  }
+  const params = parsed.searchParams
+  if (params.get('state') !== state) throw new SpotifyError('Spotify sign-in did not finish.', 'auth')
   const code = params.get('code')
   if (!code) {
     const reason = params.get('error')
