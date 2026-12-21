@@ -122,15 +122,18 @@ export function SearchBarWidget({ mode }: WidgetProps) {
 
   useEffect(() => setHistoryIndex(-1), [query])
 
-  const go = (raw: string) => {
+  const go = (raw: string, modeOverride?: 'ai' | 'web') => {
     const q = raw.trim()
     if (!q) return
-    setHistory(rememberSearch({ query: q, mode: asking ? 'ai' : 'web', target: targetName }))
+    const mode = modeOverride ?? (asking ? 'ai' : 'web')
+    const target = mode === 'ai' ? provider.name : engine.name
+    if (mode !== commandMode) updateSettings({ commandMode: mode })
+    setHistory(rememberSearch({ query: q, mode, target }))
     setQuery('')
     setFocused(false)
     setHistoryOpen(false)
     setHistoryIndex(-1)
-    navigateTo(asking ? provider.url(q) : engine.url(q))
+    navigateTo(mode === 'ai' ? provider.url(q) : engine.url(q))
   }
 
   return (
@@ -266,7 +269,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
             }
             if (e.key === 'Enter' && showHistory && historyIndex >= 0 && matches[historyIndex]) {
               e.preventDefault()
-              go(matches[historyIndex].query)
+              go(matches[historyIndex].query, matches[historyIndex].mode)
               return
             }
           }}
@@ -315,7 +318,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
                   aria-selected={historyIndex === index}
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setHistoryIndex(index)}
-                  onClick={() => go(item.query)}
+                  onClick={() => go(item.query, item.mode)}
                   className={cn(
                     'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm outline-none transition-colors',
                     historyIndex === index ? 'bg-primary/15 text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',

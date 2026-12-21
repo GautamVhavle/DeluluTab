@@ -17,6 +17,9 @@ export function WidgetsPanel({ onClose }: { onClose: () => void }) {
   const setWidgetVisible = useAppStore((s) => s.setWidgetVisible)
   const settings = useAppStore((s) => s.settings)
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const webEngine = SEARCH_ENGINES.some((engine) => engine.id === settings.searchEngine && engine.group === 'web') ? settings.searchEngine : 'google'
+  const aiTarget = AI_PROVIDERS.some((provider) => provider.id === settings.aiProvider) ? settings.aiProvider : AI_PROVIDERS[0].id
+  const barTarget = settings.commandMode === 'ai' ? aiTarget : webEngine
 
   return (
     <div className="grid gap-7">
@@ -45,8 +48,18 @@ export function WidgetsPanel({ onClose }: { onClose: () => void }) {
       <More label="Search, weather, timer and news">
       <Section title="Defaults">
         <label className="grid gap-1.5 text-sm">
-          Search engine
-          <select aria-label="Default search engine" className={selectClass} value={settings.searchEngine} onChange={(e) => updateSettings({ searchEngine: e.target.value as SearchEngineId })}>
+          Search bar opens with
+          <select
+            aria-label="Default for the search bar"
+            className={selectClass}
+            value={barTarget}
+            onChange={(e) => {
+              const id = e.target.value as SearchEngineId
+              const entry = SEARCH_ENGINES.find((engine) => engine.id === id)
+              if (entry?.group === 'ai') updateSettings({ aiProvider: id as AiProviderId, commandMode: 'ai' })
+              else updateSettings({ searchEngine: id as SearchEngineId, commandMode: 'web' })
+            }}
+          >
             <optgroup label="Search the web">
               {SEARCH_ENGINES.filter((e) => e.group === 'web').map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </optgroup>
