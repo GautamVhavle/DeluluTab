@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, Trash2 } from '@/components/common/icons'
 import { QuotesWidget } from '@/components/widgets/QuotesWidget'
 import { Button } from '@/components/common/button'
@@ -18,6 +18,14 @@ export function QuotesPanel() {
   const updateSettings = useAppStore((s) => s.updateSettings)
   const [text, setText] = useState('')
   const [by, setBy] = useState('')
+  const [urlDraft, setUrlDraft] = useState(quoteUrl)
+  useEffect(() => setUrlDraft(quoteUrl), [quoteUrl])
+
+  function commitUrl() {
+    const next = urlDraft.trim().slice(0, 300)
+    setUrlDraft(next)
+    if (next !== quoteUrl) updateSettings({ quoteUrl: next })
+  }
 
   function add() {
     const line = text.trim()
@@ -66,12 +74,19 @@ export function QuotesPanel() {
           <label className="grid gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">Address</span>
             <Input
-              value={quoteUrl}
+              value={urlDraft}
               placeholder="https://example.com/quotes.json"
               aria-label="Quotes JSON link"
               inputMode="url"
               spellCheck={false}
-              onChange={(e) => updateSettings({ quoteUrl: e.target.value.slice(0, 300) })}
+              onChange={(e) => setUrlDraft(e.target.value.slice(0, 300))}
+              onBlur={commitUrl}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  commitUrl()
+                }
+              }}
             />
           </label>
           <div className="rounded-xl border bg-secondary/40 p-3">

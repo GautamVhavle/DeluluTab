@@ -50,14 +50,31 @@ export function quotesFromJson(data: unknown): Quote[] {
 }
 
 async function readText(url: string, signal?: AbortSignal) {
-  const direct = await fetch(url, { signal }).catch(() => null)
-  if (direct?.ok) return direct.text()
-  // ZenQuotes sends no CORS header, and a custom JSON file often doesn't either. The dev server fetches it.
-  if (import.meta.env.DEV) {
-    const proxied = await fetch(`./quote-proxy?url=${encodeURIComponent(url)}`, { signal }).catch(() => null)
-    if (proxied?.ok) return proxied.text()
+  const attempt = async (target: string) => {
+    try {
+      const response = await fetch(target, { signal })
+      return response.ok ? await response.text() : null
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') throw err
+      return null
+    }
   }
+  // The dev server fetches remote lists first, avoiding CORS noise in the console.
+  if (import.meta.env.DEV) {
+    const proxied = await attempt(`./quote-proxy?url=${encodeURIComponent(url)}`)
+    if (proxied !== null) return proxied
+  }
+  const direct = await attempt(url)
+  if (direct !== null) return direct
   throw new Error("Can't reach that quote source.")
+}
+
+function parseJson(body: string) {
+  try {
+    return JSON.parse(body) as unknown
+  } catch {
+    throw new Error("That quote source didn't return valid JSON.")
+  }
 }
 
 /** The list for a source. Remote lists are fetched once and reused until the source or URL changes. */
@@ -71,7 +88,7 @@ export function loadQuotes(source: QuoteSource, url: string, signal?: AbortSigna
   const cached = cache.get(key)
   if (cached) return cached
   const job = readText(endpoint, signal)
-    .then((body) => quotesFromJson(JSON.parse(body)))
+    .then((body) => quotesFromJson(parseJson(body)))
     .then((list) => {
       if (!list.length) throw new Error('That source returned no quotes.')
       return list
