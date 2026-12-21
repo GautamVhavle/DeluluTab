@@ -20,11 +20,14 @@ export function useUiShortcuts() {
       if (mod && !event.altKey && !event.shiftKey && event.code === 'KeyK') {
         event.preventDefault()
         const state = useUiStore.getState()
-        if (state.commandOpen) state.setCommandOpen(false)
-        else {
-          state.closeTransient()
-          state.setCommandOpen(true)
+        if (state.commandOpen) {
+          state.setCommandOpen(false)
+          return
         }
+        // One modal at a time: never stack the palette over Settings, a sheet or the welcome tour.
+        if (document.querySelector('[role="dialog"]')) return
+        state.closeTransient()
+        state.setCommandOpen(true)
         return
       }
 

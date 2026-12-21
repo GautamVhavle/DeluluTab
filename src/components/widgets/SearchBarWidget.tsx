@@ -60,6 +60,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
   const input = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [history, setHistory] = useState<SearchHistoryEntry[]>(() => readSearchHistory())
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -88,13 +89,15 @@ export function SearchBarWidget({ mode }: WidgetProps) {
     const q = query.trim().toLowerCase()
     return history.filter((entry) => !q || entry.query.toLowerCase().includes(q)).slice(0, 6)
   }, [history, query])
-  const showHistory = focused && matches.length > 0
+  const showHistory = focused && historyOpen && matches.length > 0
 
   const placePanel = useCallback(() => {
     const el = input.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    setPanelPos({ top: rect.bottom + 8, left: rect.left, width: rect.width })
+    const width = Math.min(Math.max(rect.width, 280), window.innerWidth - 16)
+    const left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8))
+    setPanelPos({ top: rect.bottom + 8, left, width })
   }, [])
 
   useEffect(() => {
@@ -104,6 +107,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
       const target = event.target as Node
       if (formRef.current?.contains(target) || panelRef.current?.contains(target)) return
       setFocused(false)
+      setHistoryOpen(false)
     }
     const onMove = () => placePanel()
     document.addEventListener('pointerdown', onPointerDown)
@@ -124,6 +128,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
     setHistory(rememberSearch({ query: q, mode: asking ? 'ai' : 'web', target: targetName }))
     setQuery('')
     setFocused(false)
+    setHistoryOpen(false)
     setHistoryIndex(-1)
     navigateTo(asking ? provider.url(q) : engine.url(q))
   }
@@ -206,7 +211,15 @@ export function SearchBarWidget({ mode }: WidgetProps) {
           autoFocus
           autoComplete="off"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setHistoryOpen(true)
+          }}
+          onPointerDown={() => {
+            setFocused(true)
+            setHistory(readSearchHistory())
+            setHistoryOpen(true)
+          }}
           aria-label={asking ? `Ask ${targetName}` : `Search with ${targetName}`}
           aria-keyshortcuts="/"
           aria-autocomplete="list"
@@ -222,10 +235,12 @@ export function SearchBarWidget({ mode }: WidgetProps) {
             const next = e.relatedTarget as Node | null
             if (formRef.current?.contains(next) || panelRef.current?.contains(next)) return
             setFocused(false)
+            setHistoryOpen(false)
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               setFocused(false)
+              setHistoryOpen(false)
               e.currentTarget.blur()
               return
             }
@@ -234,22 +249,25 @@ export function SearchBarWidget({ mode }: WidgetProps) {
               toggleMode()
               return
             }
-            if (showHistory) {
-              if (e.key === 'ArrowDown') {
-                e.preventDefault()
+            if (e.key === 'ArrowDown' && matches.length > 0) {
+              e.preventDefault()
+              if (!showHistory) {
+                setHistoryOpen(true)
+                setHistoryIndex(0)
+              } else {
                 setHistoryIndex((index) => (index + 1) % matches.length)
-                return
               }
-              if (e.key === 'ArrowUp') {
-                e.preventDefault()
-                setHistoryIndex((index) => (index <= 0 ? matches.length - 1 : index - 1))
-                return
-              }
-              if (e.key === 'Enter' && historyIndex >= 0 && matches[historyIndex]) {
-                e.preventDefault()
-                go(matches[historyIndex].query)
-                return
-              }
+              return
+            }
+            if (e.key === 'ArrowUp' && showHistory) {
+              e.preventDefault()
+              setHistoryIndex((index) => (index <= 0 ? matches.length - 1 : index - 1))
+              return
+            }
+            if (e.key === 'Enter' && showHistory && historyIndex >= 0 && matches[historyIndex]) {
+              e.preventDefault()
+              go(matches[historyIndex].query)
+              return
             }
           }}
           className={cn('min-w-0 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground', roomy ? 'py-1.5' : 'py-1')}
@@ -270,7 +288,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
       {showHistory && panelPos && createPortal(
         <div
           ref={panelRef}
-          style={{ position: 'fixed', top: panelPos.top, left: panelPos.left, width: Math.max(panelPos.width, 280), zIndex: 65 }}
+          style={{ position: 'fixed', top: panelPos.top, left: panelPos.left, width: panelPos.width, zIndex: 45 }}
           className="overflow-hidden rounded-2xl border border-black/10 bg-card/95 shadow-2xl shadow-black/25 backdrop-blur-xl dark:border-white/15"
         >
           <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2.5">

@@ -51,6 +51,8 @@ export const createSessionSlice: StateCreator<AppState, [], [], SessionSlice> = 
       customWidgets: config.customWidgets ?? s.customWidgets,
       miniApps: config.miniApps ?? s.miniApps,
       layoutGeneration: s.layoutGeneration + 1,
+      layoutEditing: false,
+      customEditorId: null,
       // A backup made without notes must not wipe the notes already on this device.
       notes: config.notes ?? s.notes,
       todos: config.todos ?? s.todos,

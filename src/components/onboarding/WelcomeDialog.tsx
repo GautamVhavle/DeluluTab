@@ -49,7 +49,11 @@ export function WelcomeDialog() {
   const finish = (extra?: Parameters<typeof updateSettings>[0]) => {
     updateSettings({ userName: name.trim().slice(0, 30) || 'Cat', ...extra, onboarded: true })
     setWelcomeOpen(false)
-    toast(step >= STEPS.length - 1 ? 'Welcome aboard. Your new tab is ready.' : 'You can replay this tour from Settings > General.', 'success')
+    toast(step >= STEPS.length - 1 ? 'Welcome aboard. Your new tab is ready.' : 'You can replay this tour from Settings → About & help.', 'success')
+    window.setTimeout(() => {
+      if (document.querySelector('[role="dialog"]')) return
+      document.querySelector<HTMLInputElement>('input[name="q"]')?.focus()
+    }, 220)
   }
 
   const last = step === STEPS.length - 1
@@ -59,11 +63,11 @@ export function WelcomeDialog() {
     <Dialog open={open} onOpenChange={(next) => (!next ? finish() : undefined)}>
       <DialogContent
         overlayClassName="bg-slate-950/45 backdrop-blur-sm"
-        className="max-w-xl gap-0 overflow-hidden border-white/15 bg-background/85 p-0 shadow-2xl backdrop-blur-2xl"
+        className="flex max-h-[calc(100dvh-1.5rem)] max-w-xl flex-col gap-0 overflow-hidden border-white/15 bg-background/85 p-0 shadow-2xl backdrop-blur-2xl"
       >
         <DialogDescription className="sr-only">A quick three-step welcome to set up DeluluTab.</DialogDescription>
 
-        <div className="relative overflow-hidden border-b bg-gradient-to-br from-violet-500/20 via-transparent to-cyan-400/10 px-6 py-5">
+        <div className="relative shrink-0 overflow-hidden border-b bg-gradient-to-br from-violet-500/20 via-transparent to-cyan-400/10 px-5 py-4 sm:px-6 sm:py-5">
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-primary/25 blur-3xl" />
           <div className="relative flex items-center gap-3">
             <Logo className="h-10 w-10 drop-shadow" />
@@ -72,7 +76,7 @@ export function WelcomeDialog() {
               <p className="text-xs text-muted-foreground">Your new tab, set up in about thirty seconds.</p>
             </div>
           </div>
-          <div className="relative mt-5 flex items-center gap-2" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
+          <div className="relative mt-4 flex flex-wrap items-center gap-2" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
             {STEPS.map((label, index) => (
               <div key={label} className="flex items-center gap-2">
                 <button
@@ -93,7 +97,7 @@ export function WelcomeDialog() {
           </div>
         </div>
 
-        <div className="min-h-[17.5rem] px-6 py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
@@ -101,7 +105,7 @@ export function WelcomeDialog() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -14 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-5"
+              className="grid min-h-[16.5rem] gap-5"
             >
               {step === 0 && (
                 <>
@@ -238,7 +242,7 @@ export function WelcomeDialog() {
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t bg-secondary/20 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t bg-secondary/20 px-5 py-3.5 sm:px-6 sm:py-4">
           <button
             type="button"
             onClick={() => finish()}

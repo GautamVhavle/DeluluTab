@@ -139,7 +139,7 @@ export default function App() {
               onOpenChange={setSettingsOpen}
               onOpenBackground={() => {
                 setSettingsOpen(false)
-                setBackgroundOpen(true)
+                window.setTimeout(() => setBackgroundOpen(true), 170)
               }}
             />
           </MountOnFirstOpen>

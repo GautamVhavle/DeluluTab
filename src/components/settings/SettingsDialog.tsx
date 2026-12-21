@@ -56,7 +56,7 @@ export function SettingsDialog({ open, onOpenChange, onOpenBackground }: Props) 
       <DialogContent
         aria-describedby="settings-desc"
         overlayClassName="bg-black/25 backdrop-blur-none"
-        className="flex h-[min(44rem,90vh)] max-w-4xl flex-col gap-0 overflow-hidden border-white/15 bg-background/80 p-0 shadow-2xl backdrop-blur-2xl sm:flex-row"
+        className="flex h-[min(44rem,calc(100dvh-1.5rem))] max-w-4xl flex-col gap-0 overflow-hidden border-white/15 bg-background/80 p-0 shadow-2xl backdrop-blur-2xl sm:flex-row"
       >
         <DialogDescription id="settings-desc" className="sr-only">Change how DeluluTab looks and behaves.</DialogDescription>
 

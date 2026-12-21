@@ -63,7 +63,11 @@ try {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined })
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: 'reduce' })
   await context.addInitScript((seed) => {
-    if (!localStorage.getItem('delulutab:store')) localStorage.setItem('delulutab:store', JSON.stringify(seed))
+    try {
+      if (!localStorage.getItem('delulutab:store')) localStorage.setItem('delulutab:store', JSON.stringify(seed))
+    } catch {
+      // Sandboxed widget frames have no storage access.
+    }
   }, SEED)
   const page = await context.newPage()
   await page.goto(URL)

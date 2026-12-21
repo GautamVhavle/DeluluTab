@@ -24,7 +24,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
 
   const then = (run: () => void) => () => {
     onClose()
-    window.setTimeout(run, 0)
+    window.setTimeout(run, 190)
   }
 
   return (

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { onIdle } from '@/utils/idle'
 import { useAppStore } from '@/store/useAppStore'
 import { useUiStore } from '@/store/uiStore'
@@ -10,23 +11,40 @@ export function MiniAppsButton() {
   const [open, setOpen] = useState(false)
   const [live, setLive] = useState(false)
   const request = useUiStore((s) => s.miniAppsRequest)
-  useEffect(() => {
-    if (request > 0) setOpen(true)
-  }, [request])
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
   const openTasks = useAppStore((s) => s.todos.filter((todo) => !todo.done).length)
   const close = useCallback(() => setOpen(false), [])
 
   useEffect(() => onIdle(() => void import('./QuickAppsDrawer'), 1800), [])
   useEffect(() => {
-    if (open) setLive(true)
+    if (request > 0) {
+      setLive(true)
+      setOpen(true)
+    }
+  }, [request])
+  useEffect(() => {
+    let timer: number | undefined
+    if (wasOpen.current && !open) {
+      // The dock becomes visible again once the overlay registry clears; wait a tick so focus sticks.
+      timer = window.setTimeout(() => buttonRef.current?.focus(), 60)
+    }
+    wasOpen.current = open
+    return () => window.clearTimeout(timer)
   }, [open])
+
+  const openDrawer = () => {
+    setLive(true)
+    setOpen(true)
+  }
 
   return (
     <>
       {!open && (
         <button
+          ref={buttonRef}
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={openDrawer}
           aria-label="Open mini apps"
           title="Mini apps"
           className="pointer-events-auto relative grid h-11 w-11 place-items-center rounded-2xl border border-white/15 bg-card/80 text-foreground shadow-xl shadow-black/20 outline-none backdrop-blur-xl transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
@@ -39,11 +57,13 @@ export function MiniAppsButton() {
           )}
         </button>
       )}
-      {live && (
-        <Suspense fallback={open ? <div className="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-sm" /> : null}>
-          <QuickAppsDrawer open={open} onClose={close} />
-        </Suspense>
-      )}
+      {live &&
+        createPortal(
+          <Suspense fallback={open ? <div className="fixed inset-0 z-40 bg-slate-950/45 backdrop-blur-sm" /> : null}>
+            <QuickAppsDrawer open={open} onClose={close} />
+          </Suspense>,
+          document.body,
+        )}
     </>
   )
 }

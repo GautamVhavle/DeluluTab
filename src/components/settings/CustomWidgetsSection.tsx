@@ -19,8 +19,15 @@ export function CustomWidgetsSection({ onClose }: { onClose: () => void }) {
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
   const atLimit = customWidgets.length >= MAX_CUSTOM_WIDGETS
 
+  // Close settings first; opening the editor after the close animation avoids two dialogs fighting over focus.
+  function afterClose(action: () => void) {
+    onClose()
+    window.setTimeout(action, 180)
+  }
+
   function start(templateId: string) {
-    if (addCustomWidget(templateId)) onClose()
+    if (atLimit) return
+    afterClose(() => addCustomWidget(templateId))
   }
 
   return (
@@ -38,7 +45,7 @@ export function CustomWidgetsSection({ onClose }: { onClose: () => void }) {
               <div className="flex items-center gap-2 px-3 py-2">
                 <Code className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 <p className="min-w-0 flex-1 truncate text-sm font-medium">{widget.name.trim() || 'Custom widget'}</p>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Edit ${widget.name || 'custom widget'}`} onClick={() => { setCustomEditorId(widget.id); onClose() }}>
+                <Button type="button" variant="ghost" size="icon" aria-label={`Edit ${widget.name || 'custom widget'}`} onClick={() => afterClose(() => setCustomEditorId(widget.id))}>
                   <Edit />
                 </Button>
                 <Button

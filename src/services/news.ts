@@ -216,19 +216,22 @@ async function readBody(response: Response) {
 }
 
 async function readFeed(url: string, signal?: AbortSignal) {
-  const direct = await fetch(url, { signal, headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' } }).catch(() => null)
-  if (direct?.ok) {
-    const body = await readBody(direct)
-    if (body) return body
-  }
-  // The dev server fetches the feed for us. The extension talks to the publishers directly.
-  if (import.meta.env.DEV) {
-    const proxied = await fetch(`./rss-proxy?url=${encodeURIComponent(url)}`, { signal }).catch(() => null)
-    if (proxied?.ok) {
-      const body = await readBody(proxied)
-      if (body) return body
+  const attempt = async (target: string) => {
+    try {
+      const response = await fetch(target, { signal, headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' } })
+      return response.ok ? await readBody(response) : ''
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') throw err
+      return ''
     }
   }
+  // The dev server fetches the feed for us (and avoids CORS noise in the console). The extension talks to publishers directly.
+  if (import.meta.env.DEV) {
+    const body = await attempt(`./rss-proxy?url=${encodeURIComponent(url)}`)
+    if (body) return body
+  }
+  const direct = await attempt(url)
+  if (direct) return direct
   throw new NewsError("Can't reach the news service. Check your connection.")
 }
 

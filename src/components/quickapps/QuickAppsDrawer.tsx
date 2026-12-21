@@ -36,6 +36,7 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
   useOverlayPresence('mini-apps', open)
   const [active, setActive] = useState<string | null>(null)
   const miniApps = useAppStore((s) => s.miniApps)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   const close = () => {
     setActive(null)
@@ -44,11 +45,42 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
 
   useEffect(() => {
     if (!open) return
+    const focusTimer = window.setTimeout(() => dialogRef.current?.focus(), 30)
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
+      if (event.key === 'Escape') {
+        setActive(null)
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const root = dialogRef.current
+      if (!root) return
+      const items = Array.from(
+        root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.offsetParent !== null)
+      if (items.length === 0) {
+        event.preventDefault()
+        root.focus()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const current = document.activeElement
+      if (event.shiftKey) {
+        if (current === first || current === root || !root.contains(current)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (current === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.clearTimeout(focusTimer)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [open, onClose])
 
   return (
@@ -62,15 +94,17 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
             onClick={close}
           >
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-label="Mini apps"
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.98, y: 8 }}
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl"
+              className="w-full max-w-3xl outline-none"
             >
               {active === null && (
                 <Launchpad

@@ -37,7 +37,7 @@ export function CustomWidgetEditor() {
 
   return (
     <Dialog open={widget !== null} onOpenChange={(open) => { if (!open) close(null) }}>
-      <DialogContent className="flex h-[min(44rem,92vh)] max-w-5xl flex-col gap-0 overflow-hidden p-0">
+      <DialogContent className="flex h-[min(44rem,calc(100dvh-1.5rem))] max-w-5xl flex-col gap-0 overflow-hidden p-0">
         <div className="flex items-center gap-2 border-b px-4 py-3 pr-12">
           <Button type="button" variant="ghost" size="sm" onClick={() => close(null)}>
             <ArrowLeft /> Back

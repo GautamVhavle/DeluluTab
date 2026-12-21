@@ -31,6 +31,18 @@ test.describe('welcome wizard', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('delulutab:store') || '{}').state?.settings?.onboarded)).toBe(true)
   })
+
+  test('fits a short, narrow phone screen without clipping its buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/')
+    const next = page.getByRole('button', { name: /Continue/ })
+    await expect(next).toBeVisible()
+    const box = (await next.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(568)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow).toBeLessThanOrEqual(1)
+  })
 })
 
 test.describe('bottom dock', () => {
@@ -134,6 +146,8 @@ test.describe('layout editing', () => {
 
     await page.getByRole('button', { name: 'Customize layout' }).click()
     await expect(page.getByText('Editing layout')).toBeVisible()
+    // Resize handles must be visible in edit mode (the grid library defaults them to opacity 0).
+    await expect.poll(async () => Number(await page.locator('.widget-grid.is-editing .react-resizable-handle').first().evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.5)
 
     await expect(page.getByRole('region', { name: 'Notes' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Add Notes' }).click()
@@ -199,10 +213,36 @@ test.describe('news and search history', () => {
     await page.waitForTimeout(300)
     await page.goto('/')
     const again = page.locator('input[name="q"]')
+    // Auto-focus on a new tab must not pop the history panel open by itself.
+    await page.waitForTimeout(300)
+    await expect(page.getByRole('option')).toHaveCount(0)
     await again.click()
     const option = page.getByRole('option', { name: /delulu tab/i })
     await expect(option).toBeVisible()
     await page.getByRole('button', { name: 'Clear', exact: true }).click()
     await expect(option).toHaveCount(0)
+  })
+})
+
+test.describe('mini apps', () => {
+  test('drawer is visible over the page, traps focus and returns it to the button', async ({ page }) => {
+    await seedOnboarded(page)
+    await page.goto('/')
+    await expect(page.getByRole('region', { name: 'Clock and greeting' })).toBeVisible()
+
+    const trigger = page.getByRole('button', { name: 'Open mini apps' })
+    await trigger.click()
+    const drawer = page.getByRole('dialog', { name: 'Mini apps' })
+    await expect(drawer).toBeVisible()
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Mini apps"]'))).toBe(true)
+
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Mini apps"]'))).toBe(true)
+
+    await page.getByRole('button', { name: 'Notes', exact: true }).click()
+    await expect(page.getByRole('textbox', { name: 'Notes' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(drawer).toHaveCount(0)
+    await expect(trigger).toBeFocused()
   })
 })

@@ -1,4 +1,4 @@
-import { memo, Suspense, useCallback, useMemo } from 'react'
+import { memo, Suspense, useCallback, useMemo, useRef } from 'react'
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout/legacy'
 import { Check, Edit, Grip, Minus, Restore } from '@/components/common/icons'
 import { Button } from '@/components/common/button'
@@ -147,6 +147,7 @@ export function WidgetGrid() {
   const setWidgetLayouts = useAppStore((s) => s.setWidgetLayouts)
   const resetWidgetLayouts = useAppStore((s) => s.resetWidgetLayouts)
   const toast = useUiStore((s) => s.toast)
+  const gridHostRef = useRef<HTMLDivElement>(null)
 
   const visibleIds = useMemo(() => visibleGridIds(mode, widgets, customWidgets), [mode, widgets, customWidgets])
   const customIds = useMemo(() => customWidgets.map((w) => w.id), [customWidgets])
@@ -179,7 +180,8 @@ export function WidgetGrid() {
 
   const onNudge = useCallback(
     (id: string, direction: NudgeDirection) => {
-      const bp = breakpointFor(typeof window === 'undefined' ? GRID_BREAKPOINTS.lg : window.innerWidth)
+      const width = gridHostRef.current?.clientWidth ?? (typeof window === 'undefined' ? GRID_BREAKPOINTS.lg : window.innerWidth)
+      const bp = breakpointFor(width)
       const current = materialize(widgetLayouts, mode, visibleIds, customIds)
       const moved = nudgeWidget(current[bp], id, direction, GRID_COLS[bp])
       setWidgetLayouts(mode, { ...current, [bp]: moved })
@@ -224,6 +226,7 @@ export function WidgetGrid() {
           <WidgetGallery />
         </>
       )}
+      <div ref={gridHostRef}>
       <Grid
         key={`${mode}-${layoutGeneration}`}
         className={cn('widget-grid', editing && 'is-editing')}
@@ -255,6 +258,7 @@ export function WidgetGrid() {
           </div>
         ))}
       </Grid>
+      </div>
     </div>
   )
 }

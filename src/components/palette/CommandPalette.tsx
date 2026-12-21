@@ -252,7 +252,8 @@ export function CommandPalette() {
   const run = (command: Command | undefined) => {
     if (!command) return
     close()
-    window.setTimeout(() => command.run(), 0)
+    // Let the palette finish its close animation so a dialog it opens never fights it for focus.
+    window.setTimeout(() => command.run(), 170)
   }
 
   const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -280,8 +281,9 @@ export function CommandPalette() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         showClose={false}
+        align="top"
         overlayClassName="bg-slate-950/55 backdrop-blur-sm"
-        className="top-[11vh] max-w-xl translate-y-0 gap-0 overflow-hidden border-white/15 bg-card/90 p-0 shadow-2xl backdrop-blur-2xl data-[state=open]:zoom-in-100"
+        className="max-h-[calc(89dvh-1.5rem)] max-w-xl gap-0 overflow-hidden border-white/15 bg-card/90 p-0 shadow-2xl backdrop-blur-2xl"
       >
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <DialogDescription className="sr-only">Search actions, settings sections, shortcuts and widget switches.</DialogDescription>

@@ -16,7 +16,7 @@ export function BottomDock() {
         anyOverlay && 'invisible translate-y-2 opacity-0',
       )}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/15 to-transparent dark:from-black/65 dark:via-black/25" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/30 to-transparent dark:from-black/80 dark:via-black/40" />
       <div className="dock-row relative mx-auto grid max-w-[100rem] grid-cols-[1fr_auto_1fr] items-center gap-2">
         <div className="justify-self-start">
           <a

@@ -12,6 +12,7 @@ const MODES: { value: Exclude<LayoutMode, 'compact'>; label: string; Icon: IconT
 export function ModeSwitcher() {
   const mode = useAppStore((s) => s.settings.layoutMode)
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const setLayoutEditing = useAppStore((s) => s.setLayoutEditing)
 
   return (
     <div
@@ -28,7 +29,10 @@ export function ModeSwitcher() {
               role="radio"
               aria-checked={active}
               title={`${label} layout`}
-              onClick={() => updateSettings({ layoutMode: value })}
+              onClick={() => {
+                setLayoutEditing(false)
+                updateSettings({ layoutMode: value })
+              }}
               className={cn(
                 'relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
