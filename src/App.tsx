@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { Gear, ImageIcon, Moon, Sun } from '@/components/common/icons'
 import { Button } from '@/components/common/button'
 import { BackgroundEngine } from '@/components/background/BackgroundEngine'
@@ -66,6 +67,7 @@ export default function App() {
   const setLayoutEditing = useAppStore((s) => s.setLayoutEditing)
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-[100dvh] flex-col text-slate-900 transition-colors dark:text-slate-100">
       <a
         href="#main-content"
@@ -77,21 +79,22 @@ export default function App() {
       {hydrated && (
         <>
           <BackgroundEngine />
-          <header data-boot="header" className="wallpaper-ink flex items-center justify-between px-6 py-4">
+          <header data-boot="header" className="wallpaper-ink flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
             <TabHeader />
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Open command palette"
+                aria-keyshortcuts="Meta+K Control+K"
                 title={`Command palette (${isMac() ? '⌘K' : 'Ctrl+K'})`}
-                className="mr-1 hidden items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-xl outline-none transition-colors hover:bg-white/20 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+                className="mr-1 hidden items-center gap-2 rounded-full border border-foreground/15 bg-foreground/10 px-3 py-1.5 text-xs text-foreground/75 shadow-lg backdrop-blur-xl outline-none transition-colors hover:bg-foreground/15 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
               >
                 <SearchIcon className="h-3.5 w-3.5" aria-hidden />
                 <span>Jump to…</span>
                 <kbd className="ml-1 font-mono text-[10px] opacity-70">{isMac() ? '⌘K' : 'Ctrl K'}</kbd>
               </button>
-              <Button variant="ghost" size="icon" onClick={() => setCommandOpen(true)} aria-label="Open command palette" className="sm:hidden">
+              <Button variant="ghost" size="icon" onClick={() => setCommandOpen(true)} aria-label="Open command palette" aria-keyshortcuts="Meta+K Control+K" className="sm:hidden">
                 <SearchIcon />
               </Button>
               <Button
@@ -156,6 +159,7 @@ export default function App() {
         </>
       )}
     </div>
+    </MotionConfig>
   )
 }
 

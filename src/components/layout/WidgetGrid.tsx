@@ -41,8 +41,8 @@ const WRAPPER: Record<LayoutMode, string> = {
   focus: 'max-w-2xl px-6',
 }
 const CARD: Record<LayoutMode, string> = {
-  detailed: 'rounded-2xl border border-black/10 bg-white/85 p-4 shadow-sm shadow-black/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/75 sm:p-5',
-  compact: 'rounded-3xl border border-black/5 bg-white/80 p-4 shadow-[0_24px_50px_-28px_rgba(0,0,0,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-950/75',
+  detailed: 'rounded-2xl border border-black/10 bg-white/90 p-4 shadow-sm shadow-black/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/75 sm:p-5',
+  compact: 'rounded-3xl border border-black/5 bg-white/85 p-4 shadow-[0_24px_50px_-28px_rgba(0,0,0,0.55)] backdrop-blur-2xl dark:border-white/10 dark:bg-slate-950/75',
   focus: 'rounded-2xl border border-transparent bg-transparent p-0 shadow-none',
 }
 

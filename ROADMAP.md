@@ -13,9 +13,9 @@ turn it from a good dashboard into a great one. Each phase ships independently a
 | 4 | Layout customization: edit mode, drag/resize, widget gallery, reset | ✅ Done |
 | 5 | Widget and search upgrades: Notes, Tasks, search history, polish | ✅ Done |
 | 6 | Settings, backup and extension hardening | ✅ Done |
-| 7 | Visual polish: tokens, glass surfaces, responsive and light mode | 🚧 In progress |
-| 8 | Accessibility and keyboard UX | ⏳ Planned |
-| 9 | Documentation: stunning README, privacy, releasing, screenshots | ⏳ Planned |
+| 7 | Visual polish: tokens, glass surfaces, responsive and light mode | ✅ Done |
+| 8 | Accessibility and keyboard UX | ✅ Done |
+| 9 | Documentation: stunning README, privacy, releasing, screenshots | 🚧 In progress |
 | 10 | Tests, end-to-end checks and release verification | ⏳ Planned |
 
 ---
@@ -68,19 +68,19 @@ turn it from a good dashboard into a great one. Each phase ships independently a
 - Guard storage parsing/writes against corruption and quota failures; normalize persisted state.
 - Harden the Pomodoro service worker against transient browser API failures.
 
-## Phase 7 — Visual polish 🚧
+## Phase 7 — Visual polish
 
 - Refine design tokens, surface/glass classes, focus rings, scrollbars, selection colour and
   typography; improve header actions, dock, cards, skeletons and light mode contrast.
 - Consistent boot animation across header, dashboard and dock; reduced-motion respected.
 
-## Phase 8 — Accessibility and keyboard UX ⏳
+## Phase 8 — Accessibility and keyboard UX
 
 - Skip-to-content link, `<main>` landmark, descriptive ARIA labels and tooltips, live regions for
   toasts and announcements, focus-visible coverage, keyboard support for every new feature.
 - Respect `prefers-reduced-motion` in all new animations.
 
-## Phase 9 — Documentation ⏳
+## Phase 9 — Documentation 🚧
 
 - Rewrite `README.md` with hero, badges, screenshots, quick start, feature tour, keyboard table,
   architecture, privacy summary, roadmap and contributing guide.

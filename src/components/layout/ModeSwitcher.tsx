@@ -27,6 +27,7 @@ export function ModeSwitcher() {
               key={value}
               role="radio"
               aria-checked={active}
+              title={`${label} layout`}
               onClick={() => updateSettings({ layoutMode: value })}
               className={cn(
                 'relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',

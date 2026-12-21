@@ -71,7 +71,7 @@ export function NewsRail() {
                 href={story.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-white/85 shadow-lg shadow-black/10 outline-none backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring dark:border-white/10 dark:bg-slate-950/80"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/20 bg-white/90 shadow-lg shadow-black/10 outline-none backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring dark:border-white/10 dark:bg-slate-950/80"
               >
                 <StoryImage story={story} />
                 <span className="flex flex-1 flex-col p-4">

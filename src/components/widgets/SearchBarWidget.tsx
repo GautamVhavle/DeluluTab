@@ -177,7 +177,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
               )}
             >
               <PlatformLogo url={targetSite} fallback={targetIcon} className={cn('h-4 w-4 shrink-0', asking ? 'text-violet-400' : 'text-muted-foreground')} />
-              <span className={cn('truncate', compact && 'sr-only sm:not-sr-only')}>{targetName}</span>
+              <span className={cn('truncate', compact && 'sr-only sm:not-sr-only', !compact && 'hidden @[22rem]:inline')}>{targetName}</span>
               <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
@@ -208,6 +208,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label={asking ? `Ask ${targetName}` : `Search with ${targetName}`}
+          aria-keyshortcuts="/"
           aria-autocomplete="list"
           aria-expanded={showHistory}
           aria-controls={showHistory ? 'search-history-list' : undefined}
@@ -261,7 +262,7 @@ export function SearchBarWidget({ mode }: WidgetProps) {
         )}
       </div>
       {roomy && (
-        <p className="px-1 text-xs text-muted-foreground">
+        <p className="hidden px-1 text-xs text-muted-foreground @[26rem]:block">
           <kbd className="font-mono">/</kbd> focuses · <kbd className="font-mono">Tab</kbd> or <kbd className="font-mono">{isMac() ? '⌥S' : 'Alt+S'}</kbd> switches search and AI
         </p>
       )}

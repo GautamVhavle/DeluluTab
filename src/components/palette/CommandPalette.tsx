@@ -227,7 +227,7 @@ export function CommandPalette() {
     return commands
       .map((command) => ({ command, rank: score(command, query) }))
       .filter((item) => item.rank >= 0)
-      .sort((a, b) => GROUP_ORDER.indexOf(a.command.group) - GROUP_ORDER.indexOf(b.command.group) || a.rank - b.rank || a.command.label.localeCompare(b.command.label))
+      .sort((a, b) => a.rank - b.rank || GROUP_ORDER.indexOf(a.command.group) - GROUP_ORDER.indexOf(b.command.group) || a.command.label.localeCompare(b.command.label))
       .map((item) => item.command)
   }, [commands, query])
 
@@ -303,7 +303,7 @@ export function CommandPalette() {
             placeholder="Type a command, setting or shortcut…"
             autoComplete="off"
             spellCheck={false}
-            className="h-13 min-w-0 flex-1 bg-transparent py-4 text-sm outline-none placeholder:text-muted-foreground"
+            className="h-12 min-w-0 flex-1 bg-transparent py-4 text-sm outline-none placeholder:text-muted-foreground"
           />
           <kbd className="kbd shrink-0">Esc</kbd>
         </div>

@@ -63,6 +63,7 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
           >
             <motion.div
               role="dialog"
+              aria-modal="true"
               aria-label="Mini apps"
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}

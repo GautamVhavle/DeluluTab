@@ -8,7 +8,7 @@ export function BottomDock() {
   const anyOverlay = useAnyOverlay()
 
   return (
-    <div
+    <footer
       data-boot="dock"
       aria-label="Page controls"
       className={cn(
@@ -23,7 +23,7 @@ export function BottomDock() {
             href="https://gautamvhavle.xyz/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1 rounded-full border border-white/20 bg-white/55 px-3 py-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-xl transition-colors hover:bg-white/75 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/10 dark:bg-slate-950/50 dark:hover:bg-slate-950/70 sm:inline-flex"
+            className="hidden items-center gap-1 rounded-full border border-black/10 bg-white/85 px-3 py-1.5 text-xs text-muted-foreground shadow-lg backdrop-blur-xl transition-colors hover:bg-white hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/10 dark:bg-slate-950/70 dark:hover:bg-slate-950/85 sm:inline-flex"
           >
             <span className="truncate">
               made with <span aria-hidden>❤️</span> by <span className="font-semibold text-foreground">Gautam Vhavle</span>
@@ -35,6 +35,6 @@ export function BottomDock() {
           <MiniAppsButton />
         </div>
       </div>
-    </div>
+    </footer>
   )
 }
