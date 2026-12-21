@@ -11,7 +11,9 @@ const TTL_MS = 30 * 60 * 1000
 const TICKER_MS = 7000
 
 function useNews(category: NewsCategory) {
-  return useCachedResource(`news:${category}`, (signal) => fetchNews(category, signal), TTL_MS)
+  const providers = useAppStore((s) => s.settings.newsProviders)
+  const preferred = providers?.[category] ?? ''
+  return useCachedResource(`news:${category}:${preferred}`, (signal) => fetchNews(category, signal, providers), TTL_MS)
 }
 
 function Chips({ category, onChange }: { category: NewsCategory; onChange: (c: NewsCategory) => void }) {

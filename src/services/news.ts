@@ -250,8 +250,8 @@ export async function fetchProvider(provider: NewsProvider, signal?: AbortSignal
 }
 
 /** Headlines for one topic, using its selected provider. */
-export async function fetchNews(category: NewsCategory, signal?: AbortSignal) {
-  const provider = providerFor(category, {})
+export async function fetchNews(category: NewsCategory, signal?: AbortSignal, chosen?: Partial<Record<NewsCategory, string>>) {
+  const provider = providerFor(category, chosen)
   return fetchProvider(provider, signal)
 }
 

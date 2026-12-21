@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { ogImageFrom, parseFeed } from './news'
+import { describe, expect, it, vi } from 'vitest'
+import { fetchNews, ogImageFrom, parseFeed } from './news'
 import { greetingFor } from '@/utils/clock'
 
 describe('parseFeed', () => {
@@ -60,5 +60,25 @@ describe('greetingFor', () => {
     expect(greetingFor(9, 'Ava', now)).toMatch(/Ava$/)
     expect(greetingFor(9, 'Ava', now)).toBe(greetingFor(9, 'Ava', now))
     expect(greetingFor(9, '', now)).not.toMatch(/,$/)
+  })
+})
+
+describe('fetchNews', () => {
+  it('asks the provider chosen for that topic instead of the default', async () => {
+    const rss = '<rss><channel><item><title>Chosen feed</title><link>https://example.com/chosen</link></item></channel></rss>'
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const target = String(input)
+      return target.includes('arstechnica')
+        ? ({ ok: true, text: async () => rss } as Response)
+        : ({ ok: false, text: async () => '' } as Response)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      const [story] = await fetchNews('tech', undefined, { tech: 'ars' })
+      expect(story.title).toBe('Chosen feed')
+      expect(fetchMock.mock.calls.some(([input]) => String(input).includes('arstechnica'))).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
