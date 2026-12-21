@@ -5,9 +5,11 @@ DeluluTab has no accounts, no analytics, no ads and no server of its own. Everyt
 ## What is stored, and where
 
 - **Settings, shortcuts, chords, widget choices and grid layouts** are saved with `chrome.storage.sync`. If Chrome Sync is on, Google syncs them across your devices like any extension's settings.
-- **Notes, tasks, saved tab groups, custom widget code, a GitHub username, your Spotify Client ID and Spotify sign-in tokens, and uploaded background images** are saved with `chrome.storage.local`, on this device only. None of these are synced. A backup file can include the GitHub username and Spotify Client ID, never the Spotify tokens.
+- **Notes, tasks, saved tab groups, custom widget code, mini-app HTML, a GitHub username, your Spotify Client ID and Spotify sign-in tokens, and uploaded background images** are saved with `chrome.storage.local`, on this device only. None of these are synced. A backup file can include the GitHub username, Spotify Client ID, custom widgets and mini apps, never the Spotify tokens or uploaded wallpapers.
 - **The focus timer's state** (when the session ends, sessions finished today) is saved with `chrome.storage.local` so it survives closing the tab.
 - **Cached weather and news, and your last approximate location,** are kept in the page's local storage so a new tab opens instantly. Your location is rounded to about 1 km and kept for 24 hours.
+- **Recent searches** (up to eight queries, with the search or AI mode used) are kept in the page's local storage. They never leave the device and can be cleared from the search bar. The welcome tour's finished flag is stored with your settings.
+- **The command palette, keyboard shortcut sheet and onboarding wizard** read local settings only and make no network requests.
 
 Removing the extension deletes all of it.
 

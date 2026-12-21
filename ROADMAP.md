@@ -15,8 +15,8 @@ turn it from a good dashboard into a great one. Each phase ships independently a
 | 6 | Settings, backup and extension hardening | ✅ Done |
 | 7 | Visual polish: tokens, glass surfaces, responsive and light mode | ✅ Done |
 | 8 | Accessibility and keyboard UX | ✅ Done |
-| 9 | Documentation: stunning README, privacy, releasing, screenshots | 🚧 In progress |
-| 10 | Tests, end-to-end checks and release verification | ⏳ Planned |
+| 9 | Documentation: stunning README, privacy, releasing, screenshots | ✅ Done |
+| 10 | Tests, end-to-end checks and release verification | 🚧 In progress |
 
 ---
 
@@ -80,13 +80,13 @@ turn it from a good dashboard into a great one. Each phase ships independently a
   toasts and announcements, focus-visible coverage, keyboard support for every new feature.
 - Respect `prefers-reduced-motion` in all new animations.
 
-## Phase 9 — Documentation 🚧
+## Phase 9 — Documentation
 
 - Rewrite `README.md` with hero, badges, screenshots, quick start, feature tour, keyboard table,
   architecture, privacy summary, roadmap and contributing guide.
 - Update `PRIVACY.md`, `RELEASING.md`, the manifest description and regenerate store screenshots.
 
-## Phase 10 — Tests and release verification ⏳
+## Phase 10 — Tests and release verification 🚧
 
 - Unit tests for backup mini apps, persisted-state validation, search history, layout sanitizing
   and news migration.
