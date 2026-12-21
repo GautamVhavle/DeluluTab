@@ -22,6 +22,8 @@ function readData(file: File) {
   })
 }
 
+const VIDEO_TIMEOUT_MS = 15_000
+
 function videoFrame(file: File): Promise<{ thumb: string; tone: Tone }> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
@@ -30,22 +32,37 @@ function videoFrame(file: File): Promise<{ thumb: string; tone: Tone }> {
     video.playsInline = true
     video.preload = 'auto'
     video.src = url
-    const done = (error?: Error) => {
+    let settled = false
+    const finish = (error: Error | null, result?: { thumb: string; tone: Tone }) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
+      video.onerror = null
+      video.onloadeddata = null
+      video.onseeked = null
       URL.revokeObjectURL(url)
       if (error) reject(error)
+      else resolve(result!)
     }
-    video.onerror = () => done(new Error(`${file.name}: couldn't read this video.`))
-    video.onloadeddata = () => {
-      const paint = () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = 320
-        canvas.height = 180
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return done(new Error(`${file.name}: couldn't read this video.`))
+    const timer = window.setTimeout(
+      () => finish(new Error(`${file.name}: couldn't read this video.`)),
+      VIDEO_TIMEOUT_MS,
+    )
+    const paint = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 320
+      canvas.height = 180
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return finish(new Error(`${file.name}: couldn't read this video.`))
+      try {
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
-        URL.revokeObjectURL(url)
-        resolve({ thumb: canvas.toDataURL('image/jpeg', 0.7), tone: toneOf(canvas) })
+        finish(null, { thumb: canvas.toDataURL('image/jpeg', 0.7), tone: toneOf(canvas) })
+      } catch {
+        finish(new Error(`${file.name}: couldn't read this video.`))
       }
+    }
+    video.onerror = () => finish(new Error(`${file.name}: couldn't read this video.`))
+    video.onloadeddata = () => {
       if (video.currentTime > 0) paint()
       else {
         video.onseeked = paint

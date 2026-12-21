@@ -20,15 +20,21 @@ async function openCache() {
   }
 }
 
-async function remember(cache: Cache, url: string) {
+let latestToken = 0
+
+async function remember(cache: Cache, url: string, token: number) {
   const response = await fetch(url)
-  if (!response.ok) return
+  // A newer scene has already been requested; do not cache or evict anything from this stale download.
+  if (!response.ok || token !== latestToken) return
   await cache.put(url, response)
+  if (token !== latestToken) return
   const keys = await cache.keys()
+  if (token !== latestToken) return
   await Promise.all(keys.filter((request) => request.url !== url).map((request) => cache.delete(request)))
 }
 
 export async function loadAmbient(url: string): Promise<PlayableVideo> {
+  const token = ++latestToken
   const cache = await openCache()
   if (cache) {
     try {
@@ -40,7 +46,7 @@ export async function loadAmbient(url: string): Promise<PlayableVideo> {
     } catch {
       // A broken cache entry should not stop the stream.
     }
-    void remember(cache, url).catch(() => {})
+    void remember(cache, url, token).catch(() => {})
   }
   return { src: url, release: () => {} }
 }

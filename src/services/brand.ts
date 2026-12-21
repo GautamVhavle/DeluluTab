@@ -28,17 +28,23 @@ export function readLogoFile(file: File): Promise<string> {
     reader.onload = () => {
       const img = new Image()
       img.onload = () => {
-        const canvas = document.createElement('canvas')
-        const size = 128
-        canvas.width = size
-        canvas.height = size
-        const ctx = canvas.getContext('2d')
-        if (!ctx) return reject(new Error('Could not prepare that image.'))
-        const scale = Math.max(size / img.width, size / img.height)
-        const w = img.width * scale
-        const h = img.height * scale
-        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h)
-        resolve(canvas.toDataURL('image/png'))
+        if (!img.width || !img.height) return reject(new Error('That file is not an image.'))
+        try {
+          const canvas = document.createElement('canvas')
+          const size = 128
+          canvas.width = size
+          canvas.height = size
+          const ctx = canvas.getContext('2d')
+          if (!ctx) return reject(new Error('Could not prepare that image.'))
+          const scale = Math.max(size / img.width, size / img.height)
+          const w = img.width * scale
+          const h = img.height * scale
+          ctx.fillStyle = 'transparent'
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h)
+          resolve(canvas.toDataURL('image/png'))
+        } catch {
+          reject(new Error('Could not prepare that image.'))
+        }
       }
       img.onerror = () => reject(new Error('That file is not an image.'))
       img.src = String(reader.result)
