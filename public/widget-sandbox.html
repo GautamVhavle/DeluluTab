@@ -20,8 +20,10 @@
       var ERROR = 'delulutab:error'
       var MAX = 24000
       var timers = []
+      var rafs = []
       var setInterval_ = window.setInterval
       var setTimeout_ = window.setTimeout
+      var requestAnimationFrame_ = window.requestAnimationFrame
       window.setInterval = function (fn, ms) {
         var id = setInterval_(fn, ms)
         timers.push(id)
@@ -32,12 +34,23 @@
         timers.push(id)
         return id
       }
+      window.requestAnimationFrame = function (fn) {
+        var id = requestAnimationFrame_.call(window, function (time) {
+          var at = rafs.indexOf(id)
+          if (at >= 0) rafs.splice(at, 1)
+          return fn(time)
+        })
+        rafs.push(id)
+        return id
+      }
       function clearTimers() {
         for (var i = 0; i < timers.length; i++) {
           clearInterval(timers[i])
           clearTimeout(timers[i])
         }
         timers = []
+        for (var j = 0; j < rafs.length; j++) window.cancelAnimationFrame(rafs[j])
+        rafs = []
       }
       function asCode(value) {
         return typeof value === 'string' ? value.slice(0, MAX) : ''
