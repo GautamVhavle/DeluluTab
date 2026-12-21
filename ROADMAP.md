@@ -3,7 +3,10 @@
 This roadmap is the working plan for making DeluluTab feel finished: a stable Chrome/Brave new tab,
 a footer that never glitches or covers content, a polished interface, and the missing features that
 turn it from a good dashboard into a great one. Each phase ships independently and is verified by
-`npm run typecheck`, `npm test`, and `npm run e2e`.
+`npm run typecheck`, `npm test`, `npm run e2e`, and `npm run package`.
+
+> **Status: all 10 phases complete.** Shipped as **v1.3.0** with 70 unit tests and 19 Playwright
+e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extension new-tab run.
 
 | Phase | Focus | Status |
 | --- | --- | --- |
@@ -16,7 +19,7 @@ turn it from a good dashboard into a great one. Each phase ships independently a
 | 7 | Visual polish: tokens, glass surfaces, responsive and light mode | ✅ Done |
 | 8 | Accessibility and keyboard UX | ✅ Done |
 | 9 | Documentation: stunning README, privacy, releasing, screenshots | ✅ Done |
-| 10 | Tests, end-to-end checks and release verification | 🚧 In progress |
+| 10 | Tests, end-to-end checks and release verification | ✅ Done |
 
 ---
 
@@ -86,7 +89,7 @@ turn it from a good dashboard into a great one. Each phase ships independently a
   architecture, privacy summary, roadmap and contributing guide.
 - Update `PRIVACY.md`, `RELEASING.md`, the manifest description and regenerate store screenshots.
 
-## Phase 10 — Tests and release verification 🚧
+## Phase 10 — Tests and release verification
 
 - Unit tests for backup mini apps, persisted-state validation, search history, layout sanitizing
   and news migration.
