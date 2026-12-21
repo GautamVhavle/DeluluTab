@@ -52,11 +52,17 @@ export function BackupPanel() {
     if (!file) return
     setMessage('')
     setExported('')
+    let result: ParseResult
     if (file.size > MAX_BACKUP_BYTES) {
-      setPending({ fileName: file.name, result: { ok: false, error: 'That file is too large to be a DeluluTab backup.' } })
+      result = { ok: false, error: 'That file is too large to be a DeluluTab backup.' }
     } else {
-      setPending({ fileName: file.name, result: parseBackup(await file.text()) })
+      try {
+        result = parseBackup(await file.text())
+      } catch {
+        result = { ok: false, error: "That file couldn't be read." }
+      }
     }
+    setPending({ fileName: file.name, result })
     if (input.current) input.current.value = ''
   }
 
@@ -64,8 +70,12 @@ export function BackupPanel() {
     if (!pending?.result.ok) return
     const { data } = pending.result
     importConfig(data)
-    if (data.connections?.githubUsername) await saveIntegration('github', { username: data.connections.githubUsername })
-    if (data.connections?.spotifyClientId) await saveIntegration('spotify', { clientId: data.connections.spotifyClientId })
+    try {
+      if (data.connections?.githubUsername) await saveIntegration('github', { username: data.connections.githubUsername })
+      if (data.connections?.spotifyClientId) await saveIntegration('spotify', { clientId: data.connections.spotifyClientId })
+    } catch {
+      // The configuration is already replaced; connection fields can be re-entered in the widget if this failed.
+    }
     setPending(null)
     setMessage('Backup imported. Your configuration has been replaced.')
     toast('Backup imported. Your configuration has been replaced.', 'success')
@@ -134,7 +144,7 @@ export function BackupPanel() {
         )}
       </Section>
 
-      <Section title="Restore defaults" hint="Back to a fresh setup. Notes and tasks stay unless you include them.">
+      <Section title="Restore defaults" hint="Back to a fresh setup. Notes, tasks, saved tab groups, custom widgets and mini apps stay unless you tick the box.">
         {!confirmRestore ? (
           <div>
             <Button variant="outline" onClick={() => setConfirmRestore(true)}><Restore /> Restore defaults…</Button>
@@ -144,7 +154,7 @@ export function BackupPanel() {
             <p className="text-sm">This replaces your current configuration. It can't be undone.</p>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={clearNotes} onChange={(e) => setClearNotes(e.target.checked)} className="h-4 w-4 accent-primary" />
-              Also delete my notes, tasks, saved tab groups and custom widgets
+              Also delete my notes, tasks, saved tab groups, custom widgets and mini apps
             </label>
             <div className="flex gap-2">
               <Button size="sm" variant="destructive" onClick={restore} className="bg-red-600 text-white hover:bg-red-600/90">Restore defaults</Button>

@@ -125,3 +125,24 @@ describe('backup mini apps and onboarding', () => {
     expect(parsed.ok && parsed.data.settings.onboarded).toBe(true)
   })
 })
+
+describe('backup tasks', () => {
+  it('gives imported tasks unique ids even when the file repeats one', () => {
+    const file = buildBackup(
+      state({
+        notes: 'Notes',
+        todos: [
+          { id: 'same-id', text: 'First', done: false, createdAt: 1 },
+          { id: 'same-id', text: 'Second', done: true, createdAt: 2 },
+        ],
+      }),
+      { includeNotes: true, appVersion: 'test' },
+    )
+    const parsed = parseBackup(JSON.stringify(file))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    const ids = parsed.data.todos?.map((todo) => todo.id) ?? []
+    expect(ids).toHaveLength(2)
+    expect(new Set(ids).size).toBe(2)
+  })
+})

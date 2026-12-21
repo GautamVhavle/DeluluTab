@@ -19,7 +19,24 @@ export function mergePersistedState(persisted: unknown, current: AppState): AppS
   if (!Array.isArray(settings.customQuotes)) settings.customQuotes = current.settings.customQuotes
   if (settings.greetings !== null && !isRecord(settings.greetings)) settings.greetings = null
   if (!isRecord(settings.newsProviders)) settings.newsProviders = {}
-  if (settings.weatherLocation !== null && !isRecord(settings.weatherLocation)) settings.weatherLocation = null
+  if (settings.weatherLocation !== null) {
+    const place = settings.weatherLocation
+    const valid =
+      isRecord(place) &&
+      typeof place.latitude === 'number' &&
+      Number.isFinite(place.latitude) &&
+      Math.abs(place.latitude) <= 90 &&
+      typeof place.longitude === 'number' &&
+      Number.isFinite(place.longitude) &&
+      Math.abs(place.longitude) <= 180
+    settings.weatherLocation = valid
+      ? {
+          name: typeof place.name === 'string' && place.name.trim() ? place.name.trim().slice(0, 80) : 'Saved place',
+          latitude: place.latitude,
+          longitude: place.longitude,
+        }
+      : null
+  }
 
   const widgets = isRecord(persisted.widgets)
     ? { ...current.widgets, ...persisted.widgets }

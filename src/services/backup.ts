@@ -374,12 +374,16 @@ function parseMiniApps(raw: unknown, warnings: string[]): MiniApp[] {
 
 function parseTodos(raw: unknown, warnings: string[]): Todo[] {
   const todos: Todo[] = []
+  const ids = new Set<string>()
   for (const item of cap(raw, LIMITS.todos, 'tasks', warnings)) {
     if (!isObject(item)) continue
     const body = text(item.text, 200).trim()
     if (!body) continue
+    let id = text(item.id, 64)
+    if (!id || ids.has(id)) id = crypto.randomUUID()
+    ids.add(id)
     todos.push({
-      id: text(item.id, 64) || crypto.randomUUID(),
+      id,
       text: body,
       done: bool(item.done, false),
       createdAt: typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) ? item.createdAt : Date.now(),

@@ -98,4 +98,16 @@ describe('mergePersistedState', () => {
     expect((merged as unknown as Record<string, unknown>).updateSettings).toBeUndefined()
     expect(merged.notes).toBe('')
   })
+
+  it('validates saved weather coordinates and tidies the place name', () => {
+    const bad = mergePersistedState({ settings: { weatherLocation: { name: 'X', latitude: '20', longitude: 78 } } }, current)
+    expect(bad.settings.weatherLocation).toBeNull()
+    const outOfRange = mergePersistedState({ settings: { weatherLocation: { name: 'X', latitude: 120, longitude: 78 } } }, current)
+    expect(outOfRange.settings.weatherLocation).toBeNull()
+    const good = mergePersistedState(
+      { settings: { weatherLocation: { name: '  Hyderabad  ', latitude: 17.38, longitude: 78.48 } } },
+      current,
+    )
+    expect(good.settings.weatherLocation).toEqual({ name: 'Hyderabad', latitude: 17.38, longitude: 78.48 })
+  })
 })
