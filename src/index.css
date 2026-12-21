@@ -231,6 +231,12 @@
 }
 
 /* Dashboard grid (react-grid-layout). The wiggle is on the card, not the grid item: the item's transform is its position. */
+/* WidthProvider measures the grid after mount. Animating that first size change makes cards fly in from the
+   default width (overflowing the page on phones), so transitions are for edit mode only. */
+.widget-grid:not(.is-editing),
+.widget-grid:not(.is-editing) .react-grid-item {
+  transition: none !important;
+}
 @layer components {
   .widget-grid .react-grid-item > .widget-shell {
     height: 100%;
@@ -376,6 +382,8 @@ html.theme-fade *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .widget-grid,
+  .widget-grid .react-grid-item { transition: none !important; }
   html { transition: none; }
   html.theme-fade,
   html.theme-fade *,
