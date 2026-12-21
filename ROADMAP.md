@@ -96,3 +96,50 @@ e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extensio
 - End-to-end tests for the dock (no overlap, hidden under dialogs), onboarding, command palette,
   layout edit mode, news toggle and backup round-trip.
 - Run typecheck, unit tests, e2e, package verification and a real unpacked-extension new-tab check.
+
+---
+
+## Phase 11 — Full bug audit and reliability pass (v1.3.1)
+
+A line-by-line audit of every service, hook, widget, dialog and store slice after v1.3.0 found the
+following leftovers. Each fix gets a focused regression test and ships in its own commit.
+
+### Confirmed bugs
+
+- [ ] Custom preset shortcut icons were ignored whenever the shortcut had a URL (`ShortcutIcon`
+  preferred the favicon over the explicit preset).
+- [ ] Spotify "now playing" never refreshed after the first fetch and its progress was frozen;
+  a malformed sign-in return threw a raw `TypeError`; copying the redirect URI could reject unhandled.
+- [ ] News ticker and news card views ignored the per-topic provider chosen in Settings (only the
+  News rail honoured it).
+- [ ] The "Default search engine" setting offered AI engines, but the search bar ignored them and
+  fell back to Google.
+- [ ] Remote quotes fetched the network directly before the dev proxy in development (CORS console
+  noise), and invalid JSON surfaced a raw JavaScript parser error.
+- [ ] The ambient video cache could evict the newest scene when an older download finished later.
+- [ ] Uploading an unreadable or very slow video could leave the VideoPicker stuck on "Adding…".
+- [ ] Brand logo processing could leave an unhandled exception if the canvas could not encode.
+- [ ] The mini-app drawer lost focus to the page after moving to a stage, Tab could escape the dialog,
+  built-in tools never received their intended autofocus, and saving a 13th mini app failed silently.
+- [ ] Pressing Escape inside a shortcut or folder dialog opened from a folder also closed the folder.
+- [ ] The countdown timer drifted when the tab was backgrounded; Stopwatch pause could lose the last
+  throttled interval of time.
+- [ ] The Quotes settings preview requested incomplete URLs on every keystroke.
+- [ ] Search history entries labelled "Ask" ran as web searches when clicked.
+- [ ] Custom widgets using `requestAnimationFrame` kept loops running after a preview refresh.
+- [ ] Switching layout from the command palette left layout edit mode on.
+- [ ] Backup copy omitted mini apps; duplicate task ids in backups could confuse React keys; import
+  could reject if storing connection details failed.
+- [ ] Persisted weather coordinates were only checked as an object, not as valid finite coordinates.
+- [ ] Polish: Settings tab animation could flash a horizontal scrollbar; custom widgets in the
+  focus-mode gallery lacked a note; empty GitHub heatmaps emitted invalid CSS; About and README
+  had small inconsistencies (Perplexity was listed as a web engine).
+
+### Verification
+
+- [ ] Unit tests for quote proxy/invalid JSON, news provider choice, playback progress, backup task
+  ids, weather coordinate sanitising, icon source selection and timer maths.
+- [ ] E2E: custom preset shortcut icon renders; mini-app stage focuses its input and keeps focus
+  trapped; the existing suite stays green.
+- [ ] `npm run typecheck`, `npm test`, `npm run e2e`, `npm run package`, unpacked-extension check.
+- [ ] Version bumped to 1.3.1 (package, manifest, README badge) and the release zip verified.
