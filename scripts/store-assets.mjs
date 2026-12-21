@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * README and store images from the running page: Focus, then a loaded Detailed view,
- * plus the widgets panel and the 440x280 promo tile, written to store/.
+ * README and store images from the running page: Focus, Detailed, command palette,
+ * widgets settings, layout editing, plus the 440x280 promo tile, written to store/.
  *
  *   npm run build && npm run store:assets
  *
- * Needs Playwright's Chromium (npx playwright install chromium).
+ * Needs Playwright's Chromium (npx playwright install chromium). Set CHROME_PATH to use
+ * an existing Chromium/Chrome binary instead.
  */
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -42,10 +43,11 @@ async function waitForServer() {
   throw new Error('vite preview did not start')
 }
 
-/** Greeting Gautam, weather Hyderabad, Night earth behind the cards. */
+/** Greeting Gautam, weather Hyderabad, Night earth behind the cards, welcome tour already done. */
 const SEED = {
   state: {
     settings: {
+      onboarded: true,
       userName: 'Gautam',
       layoutMode: 'detailed',
       backgroundSource: 'video',
@@ -53,12 +55,12 @@ const SEED = {
       weatherLocation: { name: 'Hyderabad', latitude: 17.385, longitude: 78.4867 },
     },
   },
-  version: 11,
+  version: 12,
 }
 
 try {
   await waitForServer()
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined })
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: 'reduce' })
   await context.addInitScript((seed) => {
     if (!localStorage.getItem('delulutab:store')) localStorage.setItem('delulutab:store', JSON.stringify(seed))
@@ -74,13 +76,14 @@ try {
       const saved = JSON.parse(localStorage.getItem(key) || '{}')
       saved.state ??= {}
       saved.state.settings ??= {}
+      saved.state.settings.onboarded = true
       saved.state.settings.layoutMode = next
       saved.state.settings.userName = 'Gautam'
       saved.state.settings.backgroundSource = 'video'
       saved.state.settings.ambientVideo = 'night-earth'
       saved.state.settings.weatherLocation = { name: 'Hyderabad', latitude: 17.385, longitude: 78.4867 }
-      saved.state.widgets = { ...(saved.state.widgets ?? {}), pomodoro: next === 'focus', news: false }
-      saved.version = 11
+      saved.state.widgets = { ...(saved.state.widgets ?? {}), pomodoro: next === 'focus', news: true }
+      saved.version = 12
       localStorage.setItem(key, JSON.stringify(saved))
     }, mode)
     await page.reload({ waitUntil: 'domcontentloaded' })
@@ -109,16 +112,27 @@ try {
   console.log('  store/screenshot-2-detailed.png')
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await show('focus')
-  await page.screenshot({ path: path.join(out, 'screenshot-3-focus.png') })
-  console.log('  store/screenshot-3-focus.png')
-
   await show('detailed')
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+KeyK' : 'Control+KeyK')
+  await page.getByRole('combobox', { name: 'Search commands' }).waitFor()
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: path.join(out, 'screenshot-3-palette.png') })
+  console.log('  store/screenshot-3-palette.png')
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(500)
+
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await page.getByRole('tab', { name: 'Widgets', exact: true }).click()
   await page.waitForTimeout(800)
   await page.screenshot({ path: path.join(out, 'screenshot-4-widgets.png') })
   console.log('  store/screenshot-4-widgets.png')
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(500)
+
+  await page.getByRole('button', { name: 'Customize layout' }).click()
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: path.join(out, 'screenshot-5-edit-layout.png') })
+  console.log('  store/screenshot-5-edit-layout.png')
 
   const icon = readFileSync(path.join(root, 'public', 'icons', 'icon-128.png')).toString('base64')
   const tile = await browser.newPage({ viewport: { width: 440, height: 280 }, deviceScaleFactor: 1 })
