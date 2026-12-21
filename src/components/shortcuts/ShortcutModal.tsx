@@ -12,7 +12,8 @@ import {
   DialogTitle,
 } from '@/components/common/dialog'
 import { Input } from '@/components/common/input'
-import { ICONS, ICON_NAMES, ShortcutIcon, isImageUrl } from './ShortcutIcon'
+import { ICONS, ICON_NAMES, isImageUrl } from './shortcutIconData'
+import { ShortcutIcon } from './ShortcutIcon'
 import { ChordInput, chordError, saveChord, ShortcutChord } from './ChordField'
 
 type IconMode = 'auto' | 'preset' | 'custom'
