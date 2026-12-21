@@ -47,11 +47,13 @@ export function ShortcutsPanel({ compact }: { compact: boolean }) {
   useEffect(() => {
     if (!openId) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenId(null)
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (shortcutDialog.open || folderDialog.open || document.querySelector('[role="dialog"]')) return
+      setOpenId(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [openId])
+  }, [openId, shortcutDialog.open, folderDialog.open])
 
   const folderIds = new Set(folders.map((folder) => folder.id))
   const loose = shortcuts.filter((shortcut) => !shortcut.folderId || !folderIds.has(shortcut.folderId))

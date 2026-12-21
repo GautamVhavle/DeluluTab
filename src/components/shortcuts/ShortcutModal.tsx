@@ -72,7 +72,7 @@ function ShortcutForm({
     if (iconMode === 'custom' && !isImageUrl(customIcon.trim())) return setError('Icon image must be an http(s) URL')
 
     const data = {
-      title: title.trim() || hostnameOf(normalized),
+      title: (title.trim() || hostnameOf(normalized)).slice(0, 100),
       url: normalized,
       icon: previewIcon,
       folderId: folderId || null,
@@ -100,6 +100,7 @@ function ShortcutForm({
           id="sc-url"
           autoFocus
           value={url}
+          maxLength={2048}
           onChange={(e) => { setUrl(e.target.value); setError('') }}
           placeholder="github.com"
           inputMode="url"
@@ -112,6 +113,7 @@ function ShortcutForm({
         <Input
           id="sc-title"
           value={title}
+          maxLength={100}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={normalized ? hostnameOf(normalized) : 'Defaults to the site name'}
           autoComplete="off"

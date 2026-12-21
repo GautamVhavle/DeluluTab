@@ -153,7 +153,7 @@ function NewChordForm() {
     const problem = validateSequence(sequence, chords.map((c) => ({ sequence: c.sequence, title: shortcuts.find((s) => s.id === c.shortcutId)?.title ?? '?' })))
     if (problem) return setError(problem)
 
-    const id = addShortcut({ title: name.trim() || hostnameOf(address), url: address, icon: '', folderId: null })
+    const id = addShortcut({ title: (name.trim() || hostnameOf(address)).slice(0, 100), url: address, icon: '', folderId: null })
     setShortcutChord(id, sequence)
     setUrl('')
     setName('')

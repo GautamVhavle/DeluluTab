@@ -28,10 +28,10 @@ function FolderForm({ folder, onDone }: { folder?: Folder; onDone: () => void })
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    const name = title.trim()
-    if (!name) return
-    if (folder) updateFolder(folder.id, { title: name })
-    else addFolder({ title: name, icon: 'folder' })
+    const clean = title.trim().slice(0, 60)
+    if (!clean) return
+    if (folder) updateFolder(folder.id, { title: clean })
+    else addFolder({ title: clean, icon: 'folder' })
     onDone()
   }
 
@@ -41,7 +41,7 @@ function FolderForm({ folder, onDone }: { folder?: Folder; onDone: () => void })
         <DialogTitle>{folder ? 'Rename folder' : 'New folder'}</DialogTitle>
         <DialogDescription>A folder is an icon on the grid. Open it to see the shortcuts inside.</DialogDescription>
       </DialogHeader>
-      <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Folder name" aria-label="Folder name" />
+      <Input autoFocus value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Folder name" aria-label="Folder name" />
       <DialogFooter>
         <Button type="button" variant="ghost" onClick={onDone}>Cancel</Button>
         <Button type="submit" disabled={!title.trim()}>{folder ? 'Save' : 'Create folder'}</Button>
