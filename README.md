@@ -61,7 +61,7 @@
 
 Most new tabs are either a billboard for search ads or a heavy dashboard that phones home. DeluluTab is the middle path: **fast, calm, keyboard-first, and local-first**.
 
-- 🔍 **One bar, two brains.** Search Google, DuckDuckGo, Bing, Brave or Perplexity, or ask ChatGPT, Claude, Grok, Gemini or Perplexity — switch with `Tab`.
+- 🔍 **One bar, two brains.** Search Google, DuckDuckGo, Bing or Brave, or ask ChatGPT, Claude, Grok, Gemini or Perplexity — switch with `Tab`.
 - ⌨️ **Chords, not bookmarks bar clutter.** Press `` ` `` then `gh` for GitHub, `yt` for YouTube, `rd` for Reddit, `x` for X, `gpt` for ChatGPT. Make your own.
 - 🧩 **A dashboard you actually shape.** Drag, resize, nudge with arrow keys, add or remove widgets — each view remembers its own layout.
 - 🎨 **Rooms for your mood.** Twelve live scenes, drifting gradients, solid colours with fade/breathe, or your own photo, video or GIF. Five bundled fonts, accents, glass cards and light/dark/system themes.
@@ -89,7 +89,7 @@ One rounded bar for the whole web and every major AI. The bar remembers which si
 
 | Search the web | Ask an AI |
 | --- | --- |
-| Google, DuckDuckGo, Bing, Brave, Perplexity | ChatGPT, Claude, Grok, Gemini, Perplexity |
+| Google, DuckDuckGo, Bing, Brave | ChatGPT, Claude, Grok, Gemini, Perplexity |
 
 ### ⌨️ Chords
 
