@@ -12,6 +12,7 @@ const QuotesPanel = lazy(() => import('./QuotesPanel').then((m) => ({ default: m
 const WidgetsPanel = lazy(() => import('./WidgetsPanel').then((m) => ({ default: m.WidgetsPanel })))
 const ChordsPanel = lazy(() => import('@/components/chords/ChordsPanel').then((m) => ({ default: m.ChordsPanel })))
 const BackupPanel = lazy(() => import('./BackupPanel').then((m) => ({ default: m.BackupPanel })))
+const AboutPanel = lazy(() => import('./AboutPanel').then((m) => ({ default: m.AboutPanel })))
 
 export type { SettingsTab }
 
@@ -118,6 +119,7 @@ export function SettingsDialog({ open, onOpenChange, onOpenBackground }: Props) 
                 {tab === 'widgets' && <WidgetsPanel onClose={() => onOpenChange(false)} />}
                 {tab === 'chords' && <ChordsPanel />}
                 {tab === 'backup' && <BackupPanel />}
+                {tab === 'about' && <AboutPanel onClose={() => onOpenChange(false)} />}
               </Suspense>
             </motion.div>
           </AnimatePresence>

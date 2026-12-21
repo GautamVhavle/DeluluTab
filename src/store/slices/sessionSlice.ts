@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand'
 import { createDefaultConfig } from '@/config/defaults'
-import type { Chord, CustomWidget, Folder, Settings, Shortcut, StashGroup, Todo, WidgetLayouts, WidgetsState } from '@/types'
+import type { Chord, CustomWidget, Folder, MiniApp, Settings, Shortcut, StashGroup, Todo, WidgetLayouts, WidgetsState } from '@/types'
 import type { AppState } from '../appState'
 
 export interface ImportedConfig {
@@ -11,6 +11,7 @@ export interface ImportedConfig {
   widgets: WidgetsState
   widgetLayouts?: WidgetLayouts
   customWidgets?: CustomWidget[]
+  miniApps?: MiniApp[]
   notes?: string
   todos?: Todo[]
   stashes?: StashGroup[]
@@ -32,6 +33,7 @@ export const createSessionSlice: StateCreator<AppState, [], [], SessionSlice> = 
       todos: clearNotes ? [] : s.todos,
       stashes: clearNotes ? [] : s.stashes,
       customWidgets: clearNotes ? [] : s.customWidgets,
+      miniApps: clearNotes ? [] : s.miniApps,
       widgetLayouts: {},
       layoutEditing: false,
       layoutGeneration: s.layoutGeneration + 1,
@@ -47,6 +49,7 @@ export const createSessionSlice: StateCreator<AppState, [], [], SessionSlice> = 
       widgets: config.widgets,
       widgetLayouts: config.widgetLayouts ?? s.widgetLayouts,
       customWidgets: config.customWidgets ?? s.customWidgets,
+      miniApps: config.miniApps ?? s.miniApps,
       layoutGeneration: s.layoutGeneration + 1,
       // A backup made without notes must not wipe the notes already on this device.
       notes: config.notes ?? s.notes,

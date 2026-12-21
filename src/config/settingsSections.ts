@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons'
-import { Clock, Export, Info, Keyboard, Palette, Quote, Widgets } from '@/components/common/icons'
+import { Clock, Export, Info, Keyboard, Palette, Quote, Sparkles, Widgets } from '@/components/common/icons'
 
-export type SettingsTab = 'general' | 'appearance' | 'clock' | 'quotes' | 'widgets' | 'chords' | 'backup'
+export type SettingsTab = 'general' | 'appearance' | 'clock' | 'quotes' | 'widgets' | 'chords' | 'backup' | 'about'
 
 export interface SettingsSection {
   id: SettingsTab
@@ -20,4 +20,5 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { id: 'widgets', label: 'Widgets', title: 'Widgets', Icon: Widgets, keywords: 'widgets weather news github spotify timer pomodoro search ai' },
   { id: 'chords', label: 'Chords', title: 'Chords & shortcuts', Icon: Keyboard, keywords: 'chords keyboard shortcuts trigger keys' },
   { id: 'backup', label: 'Backup & reset', title: 'Backup & reset', Icon: Export, keywords: 'export import backup restore reset json' },
+  { id: 'about', label: 'About & help', title: 'About & help', Icon: Sparkles, keywords: 'about help version docs privacy github feedback whats new welcome shortcuts' },
 ]

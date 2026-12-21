@@ -15,7 +15,7 @@ import { isValidTimeZone } from '@/utils/timezones'
 import { hostnameOf, normalizeUrl } from '@/utils/url'
 import { parseStoredCustomWidgets, parseStoredLayouts } from '@/utils/widgetLayout'
 import { DEFAULT_SETTINGS, DEFAULT_WIDGETS } from '@/config/defaults'
-import type { Chord, CustomWidget, Folder, Settings, Shortcut, StashGroup, Todo, WidgetKey, WidgetLayouts, WidgetsState } from '@/types'
+import type { Chord, CustomWidget, Folder, MiniApp, Settings, Shortcut, StashGroup, Todo, WidgetKey, WidgetLayouts, WidgetsState } from '@/types'
 
 export const BACKUP_APP = 'DeluluTab'
 export const BACKUP_FORMAT = 1
@@ -31,6 +31,8 @@ export interface BackupData {
   widgets: WidgetsState
   widgetLayouts?: WidgetLayouts
   customWidgets?: CustomWidget[]
+  /** HTML mini apps from the quick-apps drawer. */
+  miniApps?: MiniApp[]
   /** Present only when the backup was made with notes and tasks included. */
   notes?: string
   todos?: Todo[]
@@ -62,6 +64,8 @@ export interface BackupSummary {
   stashes: number | null
   /** Custom widgets included in the file, or null if the file has none. */
   customWidgets: number | null
+  /** Mini apps included in the file, or null if the file has none. */
+  miniApps: number | null
   hasLayout: boolean
   /** Widget connections in the file (GitHub username, Spotify Client ID). */
   connections: number
@@ -84,6 +88,7 @@ export function buildBackup(
     widgets: state.widgets,
     widgetLayouts: state.widgetLayouts ?? {},
     customWidgets: state.customWidgets ?? [],
+    miniApps: state.miniApps ?? [],
   }
   const connections = parseConnections(state.connections)
   if (Object.keys(connections).length) data.connections = connections
@@ -339,6 +344,34 @@ function parseStashes(raw: unknown, warnings: string[]): StashGroup[] {
   return groups
 }
 
+const MAX_MINI_APPS_BACKUP = 12
+const MAX_MINI_APP_HTML = 20_000
+
+function parseMiniApps(raw: unknown, warnings: string[]): MiniApp[] {
+  const apps: MiniApp[] = []
+  if (!Array.isArray(raw)) return apps
+  if (raw.length > MAX_MINI_APPS_BACKUP) warnings.push(`Only the first ${MAX_MINI_APPS_BACKUP} mini apps were imported.`)
+  const seen = new Set<string>()
+  let dropped = 0
+  for (const item of raw.slice(0, MAX_MINI_APPS_BACKUP)) {
+    if (!isObject(item)) {
+      dropped++
+      continue
+    }
+    let id = typeof item.id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(item.id) ? item.id : ''
+    if (!id || seen.has(id)) id = crypto.randomUUID()
+    seen.add(id)
+    const html = typeof item.html === 'string' ? item.html.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').slice(0, MAX_MINI_APP_HTML) : ''
+    if (!html.trim()) {
+      dropped++
+      continue
+    }
+    apps.push({ id, name: text(item.name, 40).trim() || 'Mini app', html })
+  }
+  if (dropped) warnings.push(`${dropped} mini app${dropped === 1 ? ' was' : 's were'} skipped because ${dropped === 1 ? 'it was' : 'they were'} invalid.`)
+  return apps
+}
+
 function parseTodos(raw: unknown, warnings: string[]): Todo[] {
   const todos: Todo[] = []
   for (const item of cap(raw, LIMITS.todos, 'tasks', warnings)) {
@@ -383,6 +416,7 @@ export function parseBackup(input: string): ParseResult {
     widgets: parseWidgets(data.widgets),
   }
   if (Array.isArray(data.customWidgets)) result.customWidgets = parseStoredCustomWidgets(data.customWidgets, warnings)
+  if (Array.isArray(data.miniApps)) result.miniApps = parseMiniApps(data.miniApps, warnings)
   if (isObject(data.widgetLayouts)) {
     const allowed = result.customWidgets ? new Set(result.customWidgets.map((w) => w.id)) : null
     result.widgetLayouts = parseStoredLayouts(data.widgetLayouts, allowed, warnings)
@@ -405,6 +439,7 @@ export function parseBackup(input: string): ParseResult {
       todos: result.todos?.length ?? 0,
       stashes: result.stashes?.length ?? null,
       customWidgets: result.customWidgets ? result.customWidgets.length : null,
+      miniApps: result.miniApps ? result.miniApps.length : null,
       hasLayout: result.widgetLayouts !== undefined,
       connections: Object.keys(connections).length,
     },

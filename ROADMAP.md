@@ -12,8 +12,8 @@ turn it from a good dashboard into a great one. Each phase ships independently a
 | 3 | Command palette (⌘K) and keyboard shortcuts cheat sheet | ✅ Done |
 | 4 | Layout customization: edit mode, drag/resize, widget gallery, reset | ✅ Done |
 | 5 | Widget and search upgrades: Notes, Tasks, search history, polish | ✅ Done |
-| 6 | Settings, backup and extension hardening | 🚧 In progress |
-| 7 | Visual polish: tokens, glass surfaces, responsive and light mode | ⏳ Planned |
+| 6 | Settings, backup and extension hardening | ✅ Done |
+| 7 | Visual polish: tokens, glass surfaces, responsive and light mode | 🚧 In progress |
 | 8 | Accessibility and keyboard UX | ⏳ Planned |
 | 9 | Documentation: stunning README, privacy, releasing, screenshots | ⏳ Planned |
 | 10 | Tests, end-to-end checks and release verification | ⏳ Planned |
@@ -61,14 +61,14 @@ turn it from a good dashboard into a great one. Each phase ships independently a
 - Add local search history to the Search/Ask bar with keyboard navigation and clear action.
 - Polish News (skeletons, image fallbacks), Weather (skeletons, clearer errors), and quick apps.
 
-## Phase 6 — Settings, backup and extension hardening 🚧
+## Phase 6 — Settings, backup and extension hardening
 
 - Add an About & help area (version, links, replay welcome, shortcuts, reset layout).
 - Include mini apps in backup export/import; restore defaults clears them when asked.
 - Guard storage parsing/writes against corruption and quota failures; normalize persisted state.
 - Harden the Pomodoro service worker against transient browser API failures.
 
-## Phase 7 — Visual polish ⏳
+## Phase 7 — Visual polish 🚧
 
 - Refine design tokens, surface/glass classes, focus rings, scrollbars, selection colour and
   typography; improve header actions, dock, cards, skeletons and light mode contrast.

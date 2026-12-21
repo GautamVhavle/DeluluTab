@@ -72,6 +72,31 @@ export function subscribeToExternalChanges(names: string | string[], onChange: (
 /** Keys a split store writes besides the main one. */
 export const splitKeys = (name: string) => [name, `${name}:local`, `${name}:rest`]
 
+/** Parses one persisted half. Hand-edited or truncated JSON is treated as missing instead of crashing hydration. */
+export function parsePersistedPart(raw: unknown): { state: Record<string, unknown>; version: number } | null {
+  if (typeof raw !== 'string' || !raw) return null
+  try {
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return null
+    const state = parsed.state && typeof parsed.state === 'object' && !Array.isArray(parsed.state) ? (parsed.state as Record<string, unknown>) : {}
+    const version = typeof parsed.version === 'number' && Number.isFinite(parsed.version) ? parsed.version : 0
+    return { state, version }
+  } catch {
+    return null
+  }
+}
+
+/** Joins the sync half and the local half, recovering when either one is corrupt. */
+export function joinPersistedParts(restRaw: unknown, localRaw: unknown): string | null {
+  const rest = parsePersistedPart(restRaw)
+  const local = parsePersistedPart(localRaw)
+  if (!rest && !local) return null
+  return JSON.stringify({
+    state: { ...(rest?.state ?? {}), ...(local?.state ?? {}) },
+    version: rest?.version ?? local?.version ?? 0,
+  })
+}
+
 /**
  * Persists a zustand store across two areas: the fields named in `localKeys` (big or private data such as
  * notes) go to chrome.storage.local, everything else to chrome.storage.sync.
@@ -135,10 +160,17 @@ export function createSplitStorage(localKeys: string[], debounceMs = 250, syncDe
   }
 
   const split = (value: string) => {
-    const { state, version } = JSON.parse(value)
+    let parsed: { state?: unknown; version?: unknown } = {}
+    try {
+      parsed = JSON.parse(value) ?? {}
+    } catch {
+      // A non-JSON write is treated as an empty snapshot; the store always serialises valid JSON.
+    }
+    const state = parsed.state && typeof parsed.state === 'object' ? (parsed.state as Record<string, unknown>) : {}
+    const version = parsed.version
     const local: Record<string, unknown> = {}
     const rest: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(state ?? {})) (localKeys.includes(k) ? local : rest)[k] = v
+    for (const [k, v] of Object.entries(state)) (localKeys.includes(k) ? local : rest)[k] = v
     return { rest: JSON.stringify({ state: rest, version }), local: JSON.stringify({ state: local, version }) }
   }
 
@@ -148,14 +180,11 @@ export function createSplitStorage(localKeys: string[], debounceMs = 250, syncDe
       const got = await port.local.get([`${name}:local`, `${name}:rest`])
       const sync = (await port.sync.get(name))[name]
       // `:rest` only exists while the sync part didn't fit in sync; it is the newer copy.
-      const rest = [got[`${name}:rest`], sync].find((v): v is string => typeof v === 'string')
-      const local = typeof got[`${name}:local`] === 'string' ? (got[`${name}:local`] as string) : null
-      if (!rest && !local) return null
-
-      const base = rest ? JSON.parse(rest) : { state: {}, version: JSON.parse(local!).version }
-      const extra = local ? JSON.parse(local).state : {}
-      lastSync = rest ?? null
-      return JSON.stringify({ state: { ...base.state, ...extra }, version: base.version })
+      const restRaw = typeof got[`${name}:rest`] === 'string' ? got[`${name}:rest`] : sync
+      const localRaw = got[`${name}:local`]
+      const joined = joinPersistedParts(restRaw, localRaw)
+      lastSync = parsePersistedPart(restRaw) && typeof restRaw === 'string' ? restRaw : null
+      return joined
     },
 
     // Writes are trailing-debounced: a slider drag or typing burst becomes one save, well inside sync's

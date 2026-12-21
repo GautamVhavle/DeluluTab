@@ -3,6 +3,7 @@ import { Export, Import, Restore, Warning, CheckCircle } from '@/components/comm
 import { backupFileName, buildBackup, MAX_BACKUP_BYTES, parseBackup, type BackupConnections, type ParseResult } from '@/services/backup'
 import { loadIntegration, saveIntegration } from '@/services/integrations'
 import { useAppStore } from '@/store/useAppStore'
+import { useUiStore } from '@/store/uiStore'
 import { Button } from '@/components/common/button'
 import { Section } from './SettingsUi'
 
@@ -22,6 +23,7 @@ type Pending = { fileName: string; result: ParseResult } | null
 export function BackupPanel() {
   const importConfig = useAppStore((s) => s.importConfig)
   const restoreDefaults = useAppStore((s) => s.restoreDefaults)
+  const toast = useUiStore((s) => s.toast)
 
   const [includeNotes, setIncludeNotes] = useState(true)
   const [exported, setExported] = useState('')
@@ -36,13 +38,14 @@ export function BackupPanel() {
     const [github, spotify] = await Promise.all([loadIntegration('github'), loadIntegration('spotify')])
     const connections: BackupConnections = { githubUsername: github.username, spotifyClientId: spotify.clientId }
     const file = buildBackup(
-      { settings: s.settings, folders: s.folders, shortcuts: s.shortcuts, chords: s.chords, widgets: s.widgets, widgetLayouts: s.widgetLayouts, customWidgets: s.customWidgets, notes: s.notes, todos: s.todos, stashes: s.stashes, connections },
+      { settings: s.settings, folders: s.folders, shortcuts: s.shortcuts, chords: s.chords, widgets: s.widgets, widgetLayouts: s.widgetLayouts, customWidgets: s.customWidgets, miniApps: s.miniApps, notes: s.notes, todos: s.todos, stashes: s.stashes, connections },
       { includeNotes, appVersion: __APP_VERSION__ },
     )
     const name = backupFileName()
     download(JSON.stringify(file, null, 2), name)
     setExported(name)
     setMessage('')
+    toast(`Backup exported as ${name}.`, 'success')
   }
 
   async function chooseFile(file: File | undefined) {
@@ -65,6 +68,7 @@ export function BackupPanel() {
     if (data.connections?.spotifyClientId) await saveIntegration('spotify', { clientId: data.connections.spotifyClientId })
     setPending(null)
     setMessage('Backup imported. Your configuration has been replaced.')
+    toast('Backup imported. Your configuration has been replaced.', 'success')
   }
 
   function restore() {
@@ -74,6 +78,7 @@ export function BackupPanel() {
     setMessage('Default configuration restored.')
     setPending(null)
     setExported('')
+    toast('Default configuration restored.', 'success')
   }
 
   const r = pending?.result
@@ -112,6 +117,7 @@ export function BackupPanel() {
               <li>{r.summary.hasNotes ? `Notes and ${r.summary.todos} tasks (these replace yours)` : 'No notes or tasks (yours are kept)'}</li>
               <li>{r.summary.stashes === null ? 'No saved tab groups (yours are kept)' : `${r.summary.stashes} saved tab groups (these replace yours)`}</li>
               <li>{r.summary.customWidgets === null ? 'No custom widgets (yours are kept)' : `${r.summary.customWidgets} custom widgets (these replace yours)`}</li>
+              <li>{r.summary.miniApps === null ? 'No mini apps (yours are kept)' : `${r.summary.miniApps} mini apps (these replace yours)`}</li>
               <li>{r.summary.hasLayout ? 'Saved widget positions (these replace yours)' : 'No saved widget positions (yours are kept)'}</li>
               {r.summary.connections > 0 && <li>Widget connections (GitHub username, Spotify Client ID). Spotify asks you to sign in again.</li>}
             </ul>

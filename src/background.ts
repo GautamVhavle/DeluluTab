@@ -19,13 +19,17 @@ async function finishIfDue() {
   }
 }
 
+const runSafely = (task: () => Promise<void>) => () => {
+  void task().catch((error: unknown) => console.warn('[DeluluTab] background task failed', error))
+}
+
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === POMODORO_ALARM) void finishIfDue()
+  if (alarm.name === POMODORO_ALARM) runSafely(finishIfDue)()
 })
 
 // Alarms do not survive a browser restart, so put the pending one back (or finish a session that ended while closed).
-chrome.runtime.onStartup.addListener(() => void finishIfDue())
-chrome.runtime.onInstalled.addListener(() => void finishIfDue())
+chrome.runtime.onStartup.addListener(runSafely(finishIfDue))
+chrome.runtime.onInstalled.addListener(runSafely(finishIfDue))
 
 chrome.notifications.onClicked.addListener((id) => {
   if (!id.startsWith(NOTIFICATION_PREFIX)) return
