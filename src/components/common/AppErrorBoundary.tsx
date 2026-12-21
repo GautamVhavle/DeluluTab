@@ -6,7 +6,15 @@ interface State {
   detail: string
 }
 
-const STORE_KEYS = ['delulutab:store', 'delulutab:store:local', 'delulutab:store:rest']
+const STORE_KEYS = [
+  'delulutab:store',
+  'delulutab:store:local',
+  'delulutab:store:rest',
+  'delulutab:bg-library',
+  'delulutab:brand-logo',
+  'delulutab:search-history',
+  'delulutab:geo',
+]
 
 /** Last-resort shield. If the page itself crashes, show a calm recovery screen instead of a blank tab. */
 export class AppErrorBoundary extends Component<{ children: ReactNode }, State> {

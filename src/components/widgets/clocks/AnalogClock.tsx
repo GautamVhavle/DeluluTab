@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/useAppStore'
 import type { WidgetProps } from '../types'
 import { useClockLook } from './useClockLook'
 import { useNow } from './useNow'
+import { ClockControls } from './ClockControls'
 
 /**
  * Turns a 0-360 target into an angle that only ever increases, so a hand passing 12 keeps going forward
@@ -96,13 +97,14 @@ export function AnalogClock({ mode }: WidgetProps) {
     )
   }
   return (
-    <div className="flex h-full items-center gap-5">
+    <div className="group/clock relative flex h-full items-center gap-5">
       <ClockFace now={now} seconds={showSeconds} numerals className="h-28 w-28 shrink-0" />
       <div className="min-w-0">
         <p className={cn('text-3xl tabular-nums', look.className)} style={look.style}>{t.main}{t.period && <span className="ml-2 text-sm uppercase text-muted-foreground">{t.period}</span>}</p>
         <Greeting now={now} name={userName} className="mt-2 text-lg" />
         <p className="mt-1 truncate text-sm text-muted-foreground">{dateLabel(now)}</p>
       </div>
+      <ClockControls />
     </div>
   )
 }

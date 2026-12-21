@@ -331,6 +331,7 @@ export function WeatherWidget({ mode }: WidgetProps) {
         </ul>
       </div>
       {error && <p role="alert" className="text-[11px] text-red-500">{error} Showing the last update.</p>}
+      {geoError && <p role="alert" className="text-[11px] text-red-500">{geoError}</p>}
       {loading && !error && <span className="sr-only">Updating weather</span>}
     </div>
   )

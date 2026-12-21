@@ -105,6 +105,7 @@ export function WidgetGallery() {
             icon={<Code className="h-3.5 w-3.5" aria-hidden />}
             title={widget.name || 'Custom widget'}
             body="Your sandboxed HTML widget."
+            note={mode === 'focus' ? 'Shows in Detailed.' : undefined}
             added={widget.enabled}
             removable={widget.enabled}
             onAdd={() => updateCustomWidget(widget.id, { enabled: true })}

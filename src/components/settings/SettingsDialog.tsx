@@ -101,7 +101,7 @@ export function SettingsDialog({ open, onOpenChange, onOpenBackground }: Props) 
           </div>
         </nav>
 
-        <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
+        <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-5 sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={tab}

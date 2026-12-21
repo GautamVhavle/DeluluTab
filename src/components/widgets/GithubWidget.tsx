@@ -28,7 +28,7 @@ function Heatmap({ days, weeks }: { days: ContributionDay[]; weeks: number }) {
         role="img"
         aria-label={`Contribution graph: ${shown.reduce((n, d) => n + d.count, 0)} contributions over the last ${grid.length} weeks`}
         className="grid w-full gap-[2px]"
-        style={{ gridTemplateColumns: `repeat(${grid.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${Math.max(1, grid.length)}, minmax(0, 1fr))` }}
       >
         {grid.map((week, wi) => (
           <div key={wi} className="grid gap-[2px]">

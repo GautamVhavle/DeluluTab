@@ -146,7 +146,10 @@ export function CommandPalette() {
       hint: 'Clock, search bar and timer',
       keywords: 'layout view mode focus minimal',
       Icon: Focus,
-      run: () => updateSettings({ layoutMode: 'focus' }),
+      run: () => {
+        setLayoutEditing(false)
+        updateSettings({ layoutMode: 'focus' })
+      },
     })
     list.push({
       id: 'layout-detailed',
@@ -155,7 +158,10 @@ export function CommandPalette() {
       hint: 'The full widget dashboard',
       keywords: 'layout view mode detailed dashboard widgets',
       Icon: LayoutGrid,
-      run: () => updateSettings({ layoutMode: 'detailed' }),
+      run: () => {
+        setLayoutEditing(false)
+        updateSettings({ layoutMode: 'detailed' })
+      },
     })
     list.push({
       id: 'edit-layout',
