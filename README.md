@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/GautamVhavle/DeluluTab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GautamVhavle/DeluluTab/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
-  <a href="package.json"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-7c3aed.svg" /></a>
+  <a href="package.json"><img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-7c3aed.svg" /></a>
   <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-V3-4285F4.svg" />
   <img alt="Chrome and Brave" src="https://img.shields.io/badge/browsers-Chrome%20%7C%20Brave-FB542B.svg" />
   <img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA.svg" />
@@ -80,6 +80,7 @@ Most new tabs are either a billboard for search ads or a heavy dashboard that ph
 - 🧱 **Rock-solid footer dock** — one rail for credit, mode switch and mini apps; hidden behind dialogs; never floats or overlaps.
 - 💾 **Better backups** — mini apps now travel in backup files; restore defaults is complete and clearable.
 - 🩺 **Healing & polish** — error boundary, corrupt-state fallback, service-worker guards, fresh About & help tab, toasts and a full accessibility pass.
+- 🩹 **1.3.1 reliability pass** — preset shortcut icons render, Spotify progress stays live, news follows your chosen providers, mini apps keep keyboard focus, timers stay accurate in background tabs, and the dashboard no longer overflows on its first paint on phones.
 
 ## Feature tour
 

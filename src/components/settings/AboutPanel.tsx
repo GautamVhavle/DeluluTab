@@ -99,6 +99,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
           <li>• Drag, resize and add widgets again — with saved layouts per view and a reset button.</li>
           <li>• Notes and Tasks widgets, recent search history, news toggle and weather refresh.</li>
           <li>• Backups now include mini apps, and corrupt saved data recovers cleanly.</li>
+          <li>• Reliability pass (1.3.1): live Spotify progress, chosen news providers, preset shortcut icons, sharper timers and no first-paint overflow.</li>
         </ul>
       </Section>
     </div>
