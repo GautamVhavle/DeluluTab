@@ -45,7 +45,6 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
 
   useEffect(() => {
     if (!open) return
-    const focusTimer = window.setTimeout(() => dialogRef.current?.focus(), 30)
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setActive(null)
@@ -66,8 +65,13 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
       const first = items[0]
       const last = items[items.length - 1]
       const current = document.activeElement
+      if (!root.contains(current) || current === root) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+        return
+      }
       if (event.shiftKey) {
-        if (current === first || current === root || !root.contains(current)) {
+        if (current === first) {
           event.preventDefault()
           last.focus()
         }
@@ -77,11 +81,20 @@ export function QuickAppsDrawer({ open, onClose }: { open: boolean; onClose: () 
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.clearTimeout(focusTimer)
-      window.removeEventListener('keydown', onKey)
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
+
+  // Moving between the launcher, editors and tools replaces the focused element; keep focus inside the dialog.
+  useEffect(() => {
+    if (!open) return
+    const id = window.setTimeout(() => {
+      const root = dialogRef.current
+      if (!root || root.contains(document.activeElement)) return
+      const target = root.querySelector<HTMLElement>('[data-autofocus]') ?? root
+      target.focus()
+    }, 30)
+    return () => window.clearTimeout(id)
+  }, [open, active])
 
   return (
     <AnimatePresence>
@@ -213,6 +226,7 @@ function AppEditor({ id, onBack, onSaved }: { id?: string; onBack: () => void; o
   const remove = useAppStore((s) => s.removeMiniApp)
   const [name, setName] = useState(existing?.name ?? '')
   const [html, setHtml] = useState(existing?.html ?? '<h1 style="font-family:sans-serif">Hello</h1>\n<p>Write HTML here.</p>')
+  const [error, setError] = useState('')
 
   return (
     <AppStage title={id ? 'Edit mini app' : 'New mini app'} onBack={onBack}>
@@ -229,6 +243,7 @@ function AppEditor({ id, onBack, onSaved }: { id?: string; onBack: () => void; o
         <div className="h-40 overflow-hidden rounded-2xl border">
           <HtmlFrame title="Preview" html={html} />
         </div>
+        {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
         <div className="flex justify-between gap-2">
           {id ? (
             <Button type="button" variant="destructive" size="sm" onClick={() => { remove(id); onBack() }}>
@@ -244,7 +259,11 @@ function AppEditor({ id, onBack, onSaved }: { id?: string; onBack: () => void; o
                 onSaved(id)
               } else {
                 const created = add({ name, html })
-                if (created) onSaved(created)
+                if (!created) {
+                  setError('You can keep up to 12 mini apps. Delete one to make room.')
+                  return
+                }
+                onSaved(created)
               }
             }}
           >

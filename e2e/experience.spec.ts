@@ -240,7 +240,13 @@ test.describe('mini apps', () => {
     expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-label="Mini apps"]'))).toBe(true)
 
     await page.getByRole('button', { name: 'Notes', exact: true }).click()
-    await expect(page.getByRole('textbox', { name: 'Notes' })).toBeVisible()
+    const notes = page.getByRole('textbox', { name: 'Notes' })
+    await expect(notes).toBeVisible()
+    await expect(notes).toBeFocused()
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true)
+    }
     await page.keyboard.press('Escape')
     await expect(drawer).toHaveCount(0)
     await expect(trigger).toBeFocused()

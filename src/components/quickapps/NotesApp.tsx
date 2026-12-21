@@ -68,6 +68,7 @@ export function NotesApp() {
       ) : (
         <textarea
           data-autofocus
+          autoFocus
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           maxLength={MAX_NOTES_LENGTH}

@@ -28,6 +28,7 @@ export function TodoApp() {
       <form onSubmit={submit} className="flex gap-2">
         <Input
           data-autofocus
+          autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           maxLength={MAX_TODO_LENGTH}

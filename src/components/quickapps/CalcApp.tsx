@@ -90,6 +90,7 @@ function Calculator() {
       <div className="rounded-xl border bg-background/40 p-3">
         <Input
           data-autofocus
+          autoFocus
           value={expression}
           onChange={(e) => {
             setExpression(e.target.value)
@@ -215,6 +216,7 @@ function Converter() {
       <div className="grid gap-2 rounded-xl border bg-background/40 p-3">
         <Input
           data-autofocus
+          autoFocus
           type="number"
           inputMode="decimal"
           value={value}
