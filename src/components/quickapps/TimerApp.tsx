@@ -12,21 +12,35 @@ function pad(n: number) {
 export function TimerApp() {
   const [length, setLength] = useState(5 * 60)
   const [left, setLeft] = useState(5 * 60)
-  const [running, setRunning] = useState(false)
+  const [endsAt, setEndsAt] = useState<number | null>(null)
+  const running = endsAt !== null
 
+  // A deadline keeps the countdown accurate when the tab is hidden and timers are throttled.
   useEffect(() => {
-    if (!running) return
-    const id = window.setInterval(() => {
-      setLeft((value) => {
-        if (value <= 1) {
-          setRunning(false)
-          return 0
-        }
-        return value - 1
-      })
-    }, 1000)
+    if (endsAt === null) return
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))
+      setLeft(remaining)
+      if (remaining <= 0) setEndsAt(null)
+    }
+    tick()
+    const id = window.setInterval(tick, 250)
     return () => window.clearInterval(id)
-  }, [running])
+  }, [endsAt])
+
+  const toggle = () => {
+    if (endsAt !== null) {
+      setLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)))
+      setEndsAt(null)
+    } else if (left > 0) {
+      setEndsAt(Date.now() + left * 1000)
+    }
+  }
+
+  const reset = () => {
+    setEndsAt(null)
+    setLeft(length)
+  }
 
   const minutes = Math.floor(left / 60)
   const seconds = left % 60
@@ -42,7 +56,7 @@ export function TimerApp() {
             key={minutes}
             type="button"
             disabled={running}
-            onClick={() => { setLength(minutes * 60); setLeft(minutes * 60) }}
+            onClick={() => { const next = minutes * 60; setLength(next); setLeft(next); setEndsAt(null) }}
             className={cn(
               'rounded-full px-3 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring',
               length === minutes * 60 ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground',
@@ -53,8 +67,8 @@ export function TimerApp() {
         ))}
       </div>
       <div className="flex gap-2">
-        <Button type="button" onClick={() => left > 0 && setRunning((on) => !on)}>{running ? 'Pause' : 'Start'}</Button>
-        <Button type="button" variant="secondary" onClick={() => { setRunning(false); setLeft(length) }}>Reset</Button>
+        <Button type="button" disabled={!running && left === 0} onClick={toggle}>{running ? 'Pause' : 'Start'}</Button>
+        <Button type="button" variant="secondary" onClick={reset}>Reset</Button>
       </div>
       {left === 0 && <p className="text-sm font-medium">Time’s up.</p>}
     </div>

@@ -36,11 +36,14 @@ export function StopwatchApp() {
           type="button"
           onClick={() => {
             if (running) {
-              setBanked(elapsed)
+              const at = Date.now()
+              setBanked(banked + Math.max(0, at - startedAt))
+              setNow(at)
               setRunning(false)
             } else {
-              setStartedAt(Date.now())
-              setNow(Date.now())
+              const at = Date.now()
+              setStartedAt(at)
+              setNow(at)
               setRunning(true)
             }
           }}
