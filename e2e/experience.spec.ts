@@ -252,3 +252,27 @@ test.describe('mini apps', () => {
     await expect(trigger).toBeFocused()
   })
 })
+
+test.describe('shortcut icons', () => {
+  test('keeps a chosen preset icon after saving', async ({ page }) => {
+    await seedOnboarded(page, { settings: { layoutMode: 'detailed' } })
+    await page.goto('/')
+    await expect(page.getByRole('region', { name: 'Quick apps' })).toBeVisible()
+
+    const tile = page.locator('a[title="GitHub"]')
+    await expect(tile).toBeVisible()
+    await tile.hover()
+    await page.getByRole('button', { name: 'Options for GitHub' }).click()
+    await page.getByRole('menuitem', { name: 'Edit' }).click()
+
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('radio', { name: 'Icon', exact: true }).click()
+    await dialog.getByRole('button', { name: 'code', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+
+    await expect(tile.locator('svg')).toHaveCount(1)
+    await expect(tile.locator('img')).toHaveCount(0)
+  })
+})
