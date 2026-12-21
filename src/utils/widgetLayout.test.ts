@@ -10,6 +10,7 @@ import {
   GRID_COLS,
   materialize,
   nudgeWidget,
+  sanitizeModeLayouts,
   settleResize,
   visibleGridIds,
 } from './widgetLayout'
@@ -62,6 +63,13 @@ describe('widget catalog', () => {
     const ids = visibleGridIds('detailed', { ...DEFAULT_WIDGETS, clock: false, quotes: false, github: true }, [])
     expect(ids).toEqual(expect.arrayContaining(['clock', 'quotes', 'github']))
     expect(ids).not.toContain('pomodoro')
+  })
+
+  it('starts Notes and Tasks off and keeps news on by default', () => {
+    expect(DEFAULT_WIDGETS.news).toBe(true)
+    expect(DEFAULT_WIDGETS.notes).toBe(false)
+    expect(DEFAULT_WIDGETS.todos).toBe(false)
+    expect(visibleGridIds('detailed', { ...DEFAULT_WIDGETS, notes: true, todos: true }, [])).toEqual(expect.arrayContaining(['notes', 'todos']))
   })
 })
 
@@ -178,5 +186,31 @@ describe('nudgeWidget', () => {
     const out = nudgeWidget(base(), 'search', 'up', 12)
     expect(out.find((i) => i.i === 'search')!.y).toBe(0)
     expectSound(out, 12)
+  })
+})
+
+describe('sanitizeModeLayouts', () => {
+  it('clamps placements, keeps visible widgets and drops junk', () => {
+    const cleaned = sanitizeModeLayouts(
+      {
+        lg: [
+          { i: 'clock', x: 99, y: -5, w: 99, h: 99 },
+          { i: 'hiddenWidget', x: 0, y: 0, w: 4, h: 4 },
+          { i: 'search', x: 'bad', y: 2, w: 6, h: 2 },
+          { i: 'search', x: 0, y: 0, w: 6, h: 3 },
+          'nonsense',
+        ],
+        md: [{ i: 'clock', x: 1, y: 1, w: 4, h: 5 }],
+        sm: 'invalid',
+      },
+      ['clock', 'search'],
+      [],
+    )
+    const lg = cleaned.lg
+    expect(lg).toHaveLength(2)
+    expect(lg.find((item) => item.i === 'clock')).toEqual({ i: 'clock', x: 0, y: 0, w: constraintsFor('clock', 12).maxW, h: constraintsFor('clock', 12).maxH })
+    expect(lg.find((item) => item.i === 'search')).toEqual({ i: 'search', x: 0, y: 2, w: 6, h: 2 })
+    expect(cleaned.md).toEqual([{ i: 'clock', x: 1, y: 1, w: 4, h: 5 }])
+    expect(cleaned.sm).toEqual([])
   })
 })

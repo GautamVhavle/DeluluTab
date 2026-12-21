@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { seedOnboarded } from './helpers'
 
 test.use({ reducedMotion: 'no-preference', colorScheme: 'dark' })
 
 test('light and dark ease instead of snapping', async ({ page }) => {
+  await seedOnboarded(page)
   await page.goto('/')
   const toggle = page.getByRole('button', { name: /switch to light mode/i })
   await expect(toggle).toBeVisible()

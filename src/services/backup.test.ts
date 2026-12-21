@@ -81,3 +81,47 @@ describe('backup connections', () => {
     expect(parsed.ok && parsed.data.settings.commandMode).toBe('ai')
   })
 })
+
+describe('backup mini apps and onboarding', () => {
+  const miniApps = [
+    { id: '11111111-1111-4111-8111-111111111111', name: 'Sudoku', html: '<h1>Sudoku</h1>' },
+    { id: '22222222-2222-4222-8222-222222222222', name: 'Timer', html: '<p>Hello</p>' },
+  ]
+
+  it('round-trips mini apps and reports them in the summary', () => {
+    const file = buildBackup(state({ miniApps }), { includeNotes: false, appVersion: 'test' })
+    const parsed = parseBackup(JSON.stringify(file))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.data.miniApps).toEqual(miniApps)
+    expect(parsed.summary.miniApps).toBe(2)
+  })
+
+  it('skips broken mini apps and warns', () => {
+    const file = buildBackup(state(), { includeNotes: false, appVersion: 'test' })
+    const tampered = { ...file, data: { ...file.data, miniApps: [{ name: 'no html' }, miniApps[0], miniApps[1]] } }
+    const parsed = parseBackup(JSON.stringify(tampered))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.data.miniApps).toHaveLength(2)
+    expect(parsed.warnings.some((warning) => warning.includes('mini app'))).toBe(true)
+  })
+
+  it('treats an old backup without mini apps as "not included"', () => {
+    const file = buildBackup(state(), { includeNotes: false, appVersion: 'test' })
+    const old = { ...file, data: { ...file.data } }
+    delete (old.data as { miniApps?: unknown }).miniApps
+    const parsed = parseBackup(JSON.stringify(old))
+    expect(parsed.ok && parsed.summary.miniApps).toBeNull()
+    expect(parsed.ok && parsed.data.miniApps).toBeUndefined()
+  })
+
+  it('marks old backups as already onboarded so importing does not replay the tour', () => {
+    const file = buildBackup(state(), { includeNotes: false, appVersion: 'test' })
+    const oldSettings = { ...file.data.settings } as Partial<typeof file.data.settings>
+    delete oldSettings.onboarded
+    const old = { ...file, data: { ...file.data, settings: oldSettings } }
+    const parsed = parseBackup(JSON.stringify(old))
+    expect(parsed.ok && parsed.data.settings.onboarded).toBe(true)
+  })
+})

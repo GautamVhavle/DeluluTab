@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { seedOnboarded } from './helpers'
 
 interface Box {
   label: string
@@ -53,6 +54,7 @@ async function setMode(page: Page, mode: 'Detailed' | 'Focus') {
 }
 
 test.beforeEach(async ({ page }) => {
+  await seedOnboarded(page)
   await page.goto('/')
   await expect(page.getByRole('region', { name: 'Clock and greeting' })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Focus', exact: true })).toHaveAttribute('aria-checked', 'true')

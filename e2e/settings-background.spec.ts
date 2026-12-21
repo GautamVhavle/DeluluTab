@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { seedOnboarded } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await seedOnboarded(page)
+})
 
 test('settings stay on the everyday choices until More is opened', async ({ page }) => {
   await page.goto('/')

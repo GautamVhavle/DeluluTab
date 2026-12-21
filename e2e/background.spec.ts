@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { seedOnboarded } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  await seedOnboarded(page)
+})
 
 test('a light gradient puts dark type on the wallpaper', async ({ page }) => {
   await page.goto('/')

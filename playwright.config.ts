@@ -18,6 +18,7 @@ export default defineConfig({
     // Software rendering re-blurs the glass cards on every frame of the drifting background.
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
+    launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : undefined,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', colorScheme: 'dark' } }],
   // The production bundle, not the dev server: that is what ships, and it loads fast enough to time reliably.

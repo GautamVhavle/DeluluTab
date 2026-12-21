@@ -1,0 +1,95 @@
+import { saveIntegration } from '@/services/integrations'
+import type { Shortcut } from '@/types'
+import type { AppState } from './appState'
+
+/**
+ * Brings any older persisted blob up to the current shape. Runs once when zustand hydrates;
+ * every branch is guarded so a missing or partial field cannot throw.
+ */
+export async function migratePersistedState(persisted: unknown, version: number): Promise<AppState> {
+  const state = (persisted ?? {}) as Record<string, any>
+
+  // v1 chords carried a URL; v2 chords point at a shortcut. Re-link by URL, drop the unmatched.
+  if (version < 2 && Array.isArray(state.chords)) {
+    const href = (u: string) => {
+      try {
+        return new URL(u).href
+      } catch {
+        return u
+      }
+    }
+    const shortcuts: Shortcut[] = state.shortcuts ?? []
+    state.chords = state.chords.flatMap((c: any) => {
+      if (c.shortcutId) return [c]
+      const target = c.action?.type === 'open-url' ? href(c.action.url) : null
+      const match = shortcuts.find((sc) => href(sc.url) === target)
+      return match ? [{ id: c.id, sequence: c.sequence, shortcutId: match.id, enabled: c.enabled !== false }] : []
+    })
+  }
+  // v3: weather/news became real widgets. If both were still at the old "off" defaults, turn them on.
+  if (version < 3 && state.widgets && state.widgets.weather === false && state.widgets.news === false) {
+    state.widgets = { ...state.widgets, weather: true, news: true }
+  }
+  // v4: the GitHub username became a device-only value. Layouts, widget choices and the background
+  // are the user's and are left exactly as they were; saved sizes are clamped to the new limits on load.
+  if (version < 4) {
+    const settings = { ...(state.settings ?? {}) }
+    if (typeof settings.githubUsername === 'string' && settings.githubUsername) {
+      try {
+        await saveIntegration('github', { username: settings.githubUsername })
+        settings.githubUsername = ''
+      } catch {
+        // Leave the synced username in place if local storage could not take it.
+      }
+    }
+    state.settings = settings
+  }
+  if (version < 5 && state.settings?.searchEngine === 'ecosia') {
+    state.settings = { ...state.settings, searchEngine: 'brave' }
+  }
+  if (version < 6 && state.settings?.layoutMode === 'compact') {
+    state.settings = { ...state.settings, layoutMode: 'detailed' }
+  }
+  if (version < 7 && state.settings?.clockWeight === 'regular') {
+    state.settings = { ...state.settings, clockWeight: 'normal' }
+  }
+  // v8: Bing and NASA daily photos are gone. A saved picture link moves to Uploads.
+  if (version < 8 && state.settings) {
+    const settings = { ...state.settings }
+    const raw = typeof settings.dailyUrl === 'string' ? settings.dailyUrl.trim() : ''
+    const url = /^https:\/\/\S{1,300}$/i.test(raw) ? raw.slice(0, 300) : ''
+    if (settings.backgroundSource === 'daily') {
+      settings.backgroundSource = url ? 'custom' : 'gradient'
+      settings.imageLink = url
+    } else if (typeof settings.imageLink !== 'string') {
+      settings.imageLink = ''
+    }
+    delete settings.dailyUrl
+    delete settings.dailyProvider
+    delete settings.bingImage
+    state.settings = settings
+  }
+  // v9: Unsplash backgrounds are gone. Anyone still on Photos falls back to the gradient.
+  if (version < 9 && state.settings) {
+    const settings = { ...state.settings }
+    if (settings.backgroundSource === 'unsplash') settings.backgroundSource = 'gradient'
+    delete settings.unsplashQuery
+    state.settings = settings
+  }
+  // v10: a blank greeting name shows Cat. A chosen name, and the background, stay as they were.
+  if (version < 10 && state.settings) {
+    const settings = { ...state.settings }
+    if (typeof settings.userName !== 'string' || !settings.userName.trim()) settings.userName = 'Cat'
+    state.settings = settings
+  }
+  // v11: a new tab opens in Focus. Detailed is still one tap away.
+  if (version < 11 && state.settings?.layoutMode === 'detailed') {
+    state.settings = { ...state.settings, layoutMode: 'focus' }
+  }
+  // v12: the news rail used to show in Detailed regardless of its switch. It is now a real toggle,
+  // on by default, so existing installs keep seeing it until they choose otherwise.
+  if (version < 12 && state.widgets) {
+    state.widgets = { ...state.widgets, news: true }
+  }
+  return state as AppState
+}
