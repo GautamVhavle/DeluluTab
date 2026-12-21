@@ -53,6 +53,7 @@ export function usePomodoro() {
     let cancelled = false
     loadPomodoro().then((raw) => {
       if (cancelled) return
+      // Apply the latest lengths from Settings too, in case they changed while the widget was hidden.
       const next = setDurations(normalize(raw, durationsRef.current, Date.now()), durationsRef.current)
       stateRef.current = next
       setState(next)
@@ -60,7 +61,7 @@ export function usePomodoro() {
       loaded.current = true
     })
     const unsubscribe = subscribePomodoro((raw) => {
-      const next = normalize(raw, durationsRef.current, Date.now())
+      const next = setDurations(normalize(raw, durationsRef.current, Date.now()), durationsRef.current)
       stateRef.current = next
       setState(next)
       setNow(Date.now())
