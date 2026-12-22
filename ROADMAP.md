@@ -5,9 +5,8 @@ a footer that never glitches or covers content, a polished interface, and the mi
 turn it from a good dashboard into a great one. Each phase ships independently and is verified by
 `npm run typecheck`, `npm test`, `npm run e2e`, and `npm run package`.
 
-> **Status: all 10 phases plus the phase 11 audit complete.** Shipped as **v1.3.1** with 82 unit
-tests and 22 Playwright e2e tests passing, a verified Manifest V3 package, and a clean
-unpacked-extension new-tab run.
+> **Status: all 12 phases complete.** Shipped as **v1.3.2** with 82 unit tests and 23 Playwright
+e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extension new-tab run.
 
 | Phase | Focus | Status |
 | --- | --- | --- |
@@ -22,6 +21,7 @@ unpacked-extension new-tab run.
 | 9 | Documentation: stunning README, privacy, releasing, screenshots | ✅ Done |
 | 10 | Tests, end-to-end checks and release verification | ✅ Done |
 | 11 | Follow-up bug audit and reliability pass (v1.3.1) | ✅ Done |
+| 12 | Final polish, screenshot gallery, metadata and performance verification (v1.3.2) | ✅ Done |
 
 ---
 
@@ -147,3 +147,23 @@ following leftovers. Each fix gets a focused regression test and ships in its ow
   trapped; the existing suite stays green.
 - [x] `npm run typecheck`, `npm test`, `npm run e2e`, `npm run package`, unpacked-extension check.
 - [x] Version bumped to 1.3.1 (package, manifest, README badge) and the release zip verified.
+
+---
+
+## Phase 12 — Final polish, screenshots, metadata and performance verification (v1.3.2)
+
+- [x] News rail opens with 12 stories and a Show more/fewer button, shows a source placeholder while
+  photos load, and surfaces a stale-refresh notice instead of hiding a failed refresh.
+- [x] Mini-app launcher adds short descriptions and accessible labels; layout editing dims widget
+  previews so labels and drag handles stay readable.
+- [x] Trimmed unused feed host permissions (TechCrunch, BBC web hosts, HNRSS, CNBC) from the
+  manifest and the package verifier; only the 8 hosts actually queried remain.
+- [x] Store asset script now defaults to a Vite dev server (feed proxies make news/photos real)
+  and captures shortcuts, mini apps, Notes, mobile and light-theme screenshots in addition to
+  the original five views; all `store/` images regenerated.
+- [x] README populated with project metadata, refreshed badges, all screenshots, performance and
+  caching measurements, and updated roadmap; About & help and RELEASING notes updated.
+- [x] Verified in the real unpacked extension: news loads, Show more expands 12 → 37 and collapses
+  back, weather/news caches write to local storage, ambient scene caches in Cache API, zero
+  horizontal overflow at 320/390/768/1440 widths, and 82 unit + 23 e2e tests pass.
+- [x] Built and verified `release/DeluluTab-v1.3.2.zip` (92 files, 1,649 KB unpacked, 991 KB zip).

@@ -12,9 +12,12 @@
 <p align="center">
   <a href="https://github.com/GautamVhavle/DeluluTab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GautamVhavle/DeluluTab/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
-  <a href="package.json"><img alt="Version 1.3.1" src="https://img.shields.io/badge/version-1.3.1-7c3aed.svg" /></a>
+  <a href="package.json"><img alt="Version 1.3.2" src="https://img.shields.io/badge/version-1.3.2-7c3aed.svg" /></a>
   <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-V3-4285F4.svg" />
   <img alt="Chrome and Brave" src="https://img.shields.io/badge/browsers-Chrome%20%7C%20Brave-FB542B.svg" />
+  <img alt="Tests: 82 unit, 23 e2e" src="https://img.shields.io/badge/tests-82%20unit%20%C2%B7%2023%20e2e-brightgreen.svg" />
+  <img alt="Package: 1.6 MB unpacked, 991 KB zip" src="https://img.shields.io/badge/package-1.6%20MB%20unpacked%20%C2%B7%20991%20KB%20zip-0ea5e9.svg" />
+  <img alt="Local-first, offline ready" src="https://img.shields.io/badge/local--first-offline%20ready-22c55e.svg" />
   <img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA.svg" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg" />
 </p>
@@ -42,6 +45,7 @@
 ## Table of contents
 
 - [Why DeluluTab](#why-delulutab)
+- [At a glance](#at-a-glance)
 - [What's new in 1.3](#whats-new-in-13)
 - [Feature tour](#feature-tour)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -49,6 +53,7 @@
 - [Install](#install)
 - [Build, test and package](#build-test-and-package)
 - [How it is built](#how-it-is-built)
+- [Performance and caching](#performance-and-caching)
 - [Privacy](#privacy)
 - [Roadmap](#roadmap)
 - [FAQ](#faq)
@@ -69,6 +74,21 @@ Most new tabs are either a billboard for search ads or a heavy dashboard that ph
 - 🔐 **Private by default.** No account, no analytics, no ads and no server. Notes, tasks, stashes and uploads never leave this device.
 - 🛡️ **Stable where it counts.** A single safe-area-aware bottom dock, error recovery, corrupt-storage healing and a verified Manifest V3 package.
 
+## At a glance
+
+| | |
+| --- | --- |
+| **Current release** | **v1.3.2** — see [What's new](#whats-new-in-13) and [releases](https://github.com/GautamVhavle/DeluluTab/releases/latest) |
+| **Extension** | Manifest V3 new-tab override (`chrome_url_overrides.newtab`) |
+| **Browsers** | Chrome 111+ and Brave · Firefox not supported yet |
+| **Package** | 92 files · ~1.6 MB unpacked · ~991 KB zip · reproducible build |
+| **Cold load** | ≈0.3 s DOM ready · ≈0.6 s first contentful paint (packaged extension, Chrome for Testing, 1280×900) |
+| **Caching** | Bundled fonts & content-hashed assets · remote weather 15 min · news & GitHub 30 min · Spotify 15 s · live scenes in Cache API after first view |
+| **Tests** | 82 Vitest unit tests · 23 Playwright end-to-end tests |
+| **Permissions** | `storage`, `unlimitedStorage`, `tabs`, `alarms`, `notifications`, `identity` + 8 feed hosts |
+| **Privacy** | No accounts, no analytics, no ads, no backend — [PRIVACY.md](PRIVACY.md) |
+| **Author / license** | Gautam Vhavle · MIT © 2026 |
+
 ## What's new in 1.3
 
 - 🪄 **Welcome wizard** — a three-step first-run tour (name, look, opening view) that can be replayed any time.
@@ -81,6 +101,7 @@ Most new tabs are either a billboard for search ads or a heavy dashboard that ph
 - 💾 **Better backups** — mini apps now travel in backup files; restore defaults is complete and clearable.
 - 🩺 **Healing & polish** — error boundary, corrupt-state fallback, service-worker guards, fresh About & help tab, toasts and a full accessibility pass.
 - 🩹 **1.3.1 reliability pass** — preset shortcut icons render, Spotify progress stays live, news follows your chosen providers, mini apps keep keyboard focus, timers stay accurate in background tabs, and the dashboard no longer overflows on its first paint on phones.
+- 🧹 **1.3.2 polish** — the news rail opens with 12 stories and a **Show more stories** button, shows a source placeholder while photos load, and flags stale refreshes; the mini-app launcher explains each tool; layout editing gently dims widget previews so cards stay readable; unused feed host permissions were removed; and this README now carries the refreshed screenshot gallery and project metadata.
 
 ## Feature tour
 
@@ -121,7 +142,7 @@ Default chords: `gh` GitHub · `yt` YouTube · `rd` Reddit · `x` X · `gpt` Cha
 | **Weather** | On (core) | Open-Meteo forecast, 4-day outlook, feels-like, humidity, wind, manual city or one-click location, refresh and °C/°F. |
 | **Quick apps** | On (core) | Shortcut tiles and folders with auto logos or custom icons; add, edit, reorder and open. |
 | **Daily quote** | On (core) | Built-in and classic collections, your own lines, ZenQuotes, Quotable or a JSON URL. Changes each minute. |
-| **News** | On (toggle) | Full-width story cards under the dashboard, topic chips and per-topic providers (Tech, AI, Science, World, Business), photos and refresh. |
+| **News** | On (toggle) | Full-width story cards under the dashboard — 12 at a time with Show more/fewer, topic chips, per-topic providers (Tech, AI, Science, World, Business), photo placeholders and refresh. |
 | **Notes** | Optional | Markdown scratchpad with Write/Preview toggle, word count and local autosave — shared with mini apps. |
 | **Tasks** | Optional | A fast to-do list with completion count and clear-completed — shared with mini apps. |
 | **AI prompt launcher** | Optional | Big prompt box, six presets, five providers (`Alt` + `1–5` to switch) and `Alt+A` to focus from anywhere. Opens in a new tab. |
@@ -178,13 +199,30 @@ A backup file carries your settings, shortcuts, chords, widget choices, saved la
 
 ## Screenshots
 
+Captured from the v1.3.2 build with the feed proxies on, so real headlines and photos are visible.
+
 | Focus view | Command palette |
 | --- | --- |
 | ![Focus view with the clock, greeting and Search/Ask bar](store/screenshot-1-focus.png) | ![Command palette searching actions, settings, shortcuts and widgets](store/screenshot-3-palette.png) |
 
+| Keyboard shortcuts (`?`) | Mini apps launcher |
+| --- | --- |
+| ![Keyboard shortcuts sheet listing every key and chord](store/screenshot-6-shortcuts.png) | ![Mini apps launcher with Notes, Tasks, Calculator, Timer and Stopwatch](store/screenshot-7-mini-apps.png) |
+
 | Widget settings | Edit layout |
 | --- | --- |
-| ![Settings dialog open on the Widgets tab](store/screenshot-4-widgets.png) | ![Edit mode with drag handles, resize dots and the widget gallery](store/screenshot-5-edit-layout.png) |
+| ![Settings dialog open on the Widgets tab](store/screenshot-4-widgets.png) | ![Edit mode with drag handles, resize dots, dimmed previews and the widget gallery](store/screenshot-5-edit-layout.png) |
+
+| Notes mini app | Light theme |
+| --- | --- |
+| ![Notes mini app with a Markdown scratchpad](store/screenshot-10-notes.png) | ![Detailed dashboard in light mode over a blue sky gradient](store/screenshot-9-light.png) |
+
+<p align="center">
+  <img src="store/screenshot-8-mobile.png" alt="Focus view on a 390×844 phone: clock, greeting, Search/Ask bar and bottom mode pill" width="260" /><br />
+  <sub><strong>Mobile Focus.</strong> 390×844, no horizontal overflow: clock, greeting, Search/Ask bar, mode pill and mini-apps button.</sub>
+</p>
+
+The store listing tile lives beside them at [store/promo-small-440x280.png](store/promo-small-440x280.png).
 
 ## Install
 
@@ -230,7 +268,7 @@ Then load `dist/` with **Load unpacked** as above.
 | `npm run e2e` | Playwright end-to-end tests against the production build. |
 | `npm run package` | Build, verify the package and write `release/DeluluTab-v<version>.zip`. |
 | `npm run verify:dist` | Run the package verifier against an existing `dist/`. |
-| `npm run store:assets` | Regenerate the README/store screenshots from a running build. |
+| `npm run store:assets` | Regenerate every `store/` screenshot against a Vite dev server (feed proxies make news real); pass `--url` to target an already running server. |
 
 `npm run dev` runs the page, not the extension. Saving open tabs, Spotify sign-in and focus-timer notifications need the installed extension.
 
@@ -269,6 +307,18 @@ src/
 
 The package verifier (`npm run package`) fails if the manifest version drifts from `package.json`, an icon is wrong-sized, a permission is outside the approved list, an inline or remote script sneaks into `index.html`, source maps appear, or an orphan chunk is emitted. The zip is reproducible byte-for-byte.
 
+## Performance and caching
+
+Measured against the unpacked `dist/` build in headless Chrome for Testing on macOS (1280×900, seeded install):
+
+- **First paint is local.** The only blocking files are the tiny theme boot script and the built stylesheet; the app renders after async `chrome.storage` hydration. Typical numbers are **≈0.3 s DOM ready and ≈0.6 s first contentful paint**.
+- **Split production bundle.** React, Motion and vendor code are separate hashed chunks; every heavy surface — Settings, Background panel, Custom widget editor, Chord HUD, News rail, mini apps and each widget — is lazy-loaded on demand. Nothing below the first screen blocks startup.
+- **Fonts never hit the network.** All five variable families ship inside the extension, with `font-display: swap`, so a policy/offline user sees no Google Fonts requests or layout stall.
+- **Theme before first paint.** `theme-boot.js` mirrors the saved theme into `localStorage` and applies dark/light on `<html>` before CSS paints, so light-mode users never get a dark flash.
+- **Remote data caches on first load.** Weather (15 min), news (30 min), GitHub (30 min) and Spotify (15 s while open) use `useCachedResource`, which writes the last response to local storage and serves it immediately on the next new tab before revalidating. The news rail starts only after the tab is idle so feeds never delay the first paint.
+- **Live scenes cache once.** The first viewing streams immediately and saves one copy of the Pexels clip to the Cache API; later new tabs play that local blob. Switching scenes replaces it, so storage stays bounded.
+- **Stable on small screens.** The grid's mount transition is disabled so it never flies in from a stale width; checked with zero horizontal overflow at 320×568, 390×844, 768×1024 and 1440×900, and under light/dark themes.
+
 ## Privacy
 
 DeluluTab has **no accounts, no analytics, no ads and no server of its own**.
@@ -281,7 +331,7 @@ The full list of every request, when it happens and what is sent lives in [PRIVA
 
 ## Roadmap
 
-The project is guided by a ten-phase roadmap covering the shell, onboarding, keyboard UX, layout editing, widgets, hardening, polish, accessibility, documentation and release verification. Read it in [ROADMAP.md](ROADMAP.md).
+The project is guided by a roadmap covering the shell, onboarding, keyboard UX, layout editing, widgets, hardening, polish, accessibility, documentation, coding audits and release verification. Read it in [ROADMAP.md](ROADMAP.md).
 
 | Phase | Theme |
 | --- | --- |
@@ -295,6 +345,8 @@ The project is guided by a ten-phase roadmap covering the shell, onboarding, key
 | 8 | Accessibility and keyboard UX |
 | 9 | Documentation and screenshots |
 | 10 | Unit + end-to-end tests and release verification |
+| 11 | Full-codebase bug audit and reliability pass (v1.3.1) |
+| 12 | Final polish, screenshot gallery, metadata and performance verification (v1.3.2) |
 
 ## FAQ
 
