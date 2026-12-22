@@ -286,6 +286,7 @@
 .widget-grid.is-editing .widget-body {
   pointer-events: none;
   user-select: none;
+  opacity: 0.24;
 }
 .widget-grid.is-editing .react-grid-item > .widget-card {
   cursor: grab;

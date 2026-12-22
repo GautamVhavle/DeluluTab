@@ -149,14 +149,14 @@ function Launchpad({ apps, onOpen, onClose }: { apps: { id: string; name: string
       <ul className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-4 md:grid-cols-5">
         {BUILTIN.map((app) => (
           <li key={app.id}>
-            <LaunchIcon label={app.label} tint={app.tint} onClick={() => onOpen(app.id)}>
+            <LaunchIcon label={app.label} hint={app.hint} tint={app.tint} onClick={() => onOpen(app.id)}>
               <app.Icon className="h-7 w-7" />
             </LaunchIcon>
           </li>
         ))}
         {apps.map((app) => (
           <li key={app.id} className="relative">
-            <LaunchIcon label={app.name} tint="bg-white text-slate-900" onClick={() => onOpen(`app:${app.id}`)}>
+            <LaunchIcon label={app.name} hint="Your HTML app" tint="bg-white text-slate-900" onClick={() => onOpen(`app:${app.id}`)}>
               <span className="text-xl font-semibold">{app.name.trim().slice(0, 1).toUpperCase() || 'A'}</span>
             </LaunchIcon>
             <button
@@ -170,7 +170,7 @@ function Launchpad({ apps, onOpen, onClose }: { apps: { id: string; name: string
           </li>
         ))}
         <li>
-          <LaunchIcon label="New" tint="bg-white/10 text-white ring-1 ring-white/30" onClick={() => onOpen('new')}>
+          <LaunchIcon label="New" hint="Write your own" tint="bg-white/10 text-white ring-1 ring-white/30" onClick={() => onOpen('new')}>
             <Plus className="h-7 w-7" />
           </LaunchIcon>
         </li>
@@ -179,13 +179,16 @@ function Launchpad({ apps, onOpen, onClose }: { apps: { id: string; name: string
   )
 }
 
-function LaunchIcon({ label, tint, onClick, children }: { label: string; tint: string; onClick: () => void; children: ReactNode }) {
+function LaunchIcon({ label, hint, tint, onClick, children }: { label: string; hint?: string; tint: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="group flex w-full flex-col items-center gap-2 outline-none">
+    <button type="button" onClick={onClick} aria-label={label} className="group flex w-full flex-col items-center gap-2 outline-none">
       <span className={cn('grid h-16 w-16 place-items-center rounded-[1.35rem] shadow-lg transition duration-200 group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-white', tint)}>
         {children}
       </span>
-      <span className="w-full truncate text-center text-xs font-medium text-white">{label}</span>
+      <span className="w-full text-center">
+        <span className="block truncate text-xs font-medium text-white">{label}</span>
+        {hint && <span className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-white/55">{hint}</span>}
+      </span>
     </button>
   )
 }
