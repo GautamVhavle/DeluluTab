@@ -5,7 +5,7 @@ a footer that never glitches or covers content, a polished interface, and the mi
 turn it from a good dashboard into a great one. Each phase ships independently and is verified by
 `npm run typecheck`, `npm test`, `npm run e2e`, and `npm run package`.
 
-> **Status: all 13 phases complete.** Shipped as **v1.3.3** with 82 unit tests and 23 Playwright
+> **Status: all 13 phases complete.** Shipped as **v1.3.4** with 82 unit tests and 23 Playwright
 e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extension new-tab run.
 
 | Phase | Focus | Status |
@@ -23,6 +23,7 @@ e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extensio
 | 11 | Follow-up bug audit and reliability pass (v1.3.1) | ✅ Done |
 | 12 | Final polish, screenshot gallery, metadata and performance verification (v1.3.2) | ✅ Done |
 | 13 | Streamlined single-page onboarding experience (v1.3.3) | ✅ Done |
+| 14 | Onboarding cleanup: keep default Night earth, drop background picker (v1.3.4) | ✅ Done |
 
 ---
 
@@ -174,8 +175,8 @@ following leftovers. Each fix gets a focused regression test and ships in its ow
 ## Phase 13 — Streamlined onboarding page (v1.3.3)
 
 - [x] Replace the multi-step welcome wizard with one calm, welcoming onboarding page: brand hero,
-  live greeting preview, and only basic details/settings — your name, theme, background and opening
-  view. No advanced options or clutter.
+  live greeting preview, and only basic details/settings — your name, theme and opening view.
+  No background picker, advanced options or clutter — the default Night earth live scene is kept.
 - [x] Save answers to the existing persisted store (localStorage in dev/preview, chrome.storage in
   the installed extension) and mark onboarding complete so new tabs open straight to the dashboard.
 - [x] Keep replay from Settings → About & help and the command palette; replay prefills saved
@@ -184,3 +185,15 @@ following leftovers. Each fix gets a focused regression test and ships in its ow
   area with a pinned action footer; verified at 320×568.
 - [x] Update e2e onboarding tests to assert saved basic details in localStorage and persistence
   across reloads; capture fresh onboarding screenshot and update README/RELEASING/About notes.
+
+---
+
+## Phase 14 — Onboarding cleanup (v1.3.4)
+
+- [x] Remove the background choice from onboarding so first-run asks only for a name, theme and
+  opening view. The default **Night earth** live scene (Earth from orbit) stays enabled and can be
+  changed later in Settings → Background.
+- [x] Keep the onboarding copy clear that the Earth backdrop is the default; wording and docs
+  updated to stop listing background as an onboarding choice.
+- [x] Onboarding e2e now verifies the saved values keep `backgroundSource: video` (Night earth).
+- [x] Refresh onboarding screenshot, rebuild and verify the package.

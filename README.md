@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/GautamVhavle/DeluluTab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GautamVhavle/DeluluTab/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
-  <a href="package.json"><img alt="Version 1.3.3" src="https://img.shields.io/badge/version-1.3.3-7c3aed.svg" /></a>
+  <a href="package.json"><img alt="Version 1.3.4" src="https://img.shields.io/badge/version-1.3.4-7c3aed.svg" /></a>
   <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-V3-4285F4.svg" />
   <img alt="Chrome and Brave" src="https://img.shields.io/badge/browsers-Chrome%20%7C%20Brave-FB542B.svg" />
   <img alt="Tests: 82 unit, 23 e2e" src="https://img.shields.io/badge/tests-82%20unit%20%C2%B7%2023%20e2e-brightgreen.svg" />
@@ -78,7 +78,7 @@ Most new tabs are either a billboard for search ads or a heavy dashboard that ph
 
 | | |
 | --- | --- |
-| **Current release** | **v1.3.3** — see [What's new](#whats-new-in-13) and [releases](https://github.com/GautamVhavle/DeluluTab/releases/latest) |
+| **Current release** | **v1.3.4** — see [What's new](#whats-new-in-13) and [releases](https://github.com/GautamVhavle/DeluluTab/releases/latest) |
 | **Extension** | Manifest V3 new-tab override (`chrome_url_overrides.newtab`) |
 | **Browsers** | Chrome 111+ and Brave · Firefox not supported yet |
 | **Package** | 92 files · ~1.6 MB unpacked · ~991 KB zip · reproducible build |
@@ -91,7 +91,7 @@ Most new tabs are either a billboard for search ads or a heavy dashboard that ph
 
 ## What's new in 1.3
 
-- 🪄 **First-run onboarding** — a calm single-page welcome that asks only for your name, theme, background and opening view, saves them to your browser and can be replayed any time from Settings → About & help.
+- 🪄 **First-run onboarding** — a calm single-page welcome that asks only for your name, theme and opening view, keeps the default Night earth backdrop and saves your answers to your browser and can be replayed any time from Settings → About & help.
 - 🧭 **Command palette & shortcuts sheet** — `⌘K` / `Ctrl+K` for commands, `?` for every key in one place.
 - 🪟 **Layout editing is back** — edit mode with drag, resize, keyboard nudging, widget gallery add/remove and per-view reset.
 - 📝 **Notes & Tasks widgets** — the quick-apps scratchpad and to-do list right on the grid.
@@ -102,7 +102,8 @@ Most new tabs are either a billboard for search ads or a heavy dashboard that ph
 - 🩺 **Healing & polish** — error boundary, corrupt-state fallback, service-worker guards, fresh About & help tab, toasts and a full accessibility pass.
 - 🩹 **1.3.1 reliability pass** — preset shortcut icons render, Spotify progress stays live, news follows your chosen providers, mini apps keep keyboard focus, timers stay accurate in background tabs, and the dashboard no longer overflows on its first paint on phones.
 - 🧹 **1.3.2 polish** — the news rail opens with 12 stories and a **Show more stories** button, shows a source placeholder while photos load, and flags stale refreshes; the mini-app launcher explains each tool; layout editing gently dims widget previews so cards stay readable; unused feed host permissions were removed; and this README now carries the refreshed screenshot gallery and project metadata.
-- ✨ **1.3.3 onboarding page** — streamlined the first-run experience into one welcoming page with a live greeting preview and only the basics: your name, theme, background and opening view. Answers save automatically and persist across new tabs; nothing advanced is asked.
+- ✨ **1.3.3 onboarding page** — streamlined the first-run experience into one welcoming page with a live greeting preview and only the basics: your name, theme and opening view. The default Earth-from-orbit backdrop stays as is (changeable later in Background settings); answers save automatically and persist across new tabs.
+- 🌍 **1.3.4 onboarding refinement** — background choices are no longer shown during onboarding; the default **Night earth** live scene (the Earth-from-orbit backdrop) is kept automatically and can be changed anytime in Settings → Background.
 
 ## Feature tour
 
@@ -200,14 +201,14 @@ A backup file carries your settings, shortcuts, chords, widget choices, saved la
 
 ## Screenshots
 
-Captured from the v1.3.3 build with the feed proxies on, so real headlines and photos are visible.
+Captured from the v1.3.4 build with the feed proxies on, so real headlines and photos are visible.
 
 <p align="center">
-  <img src="store/screenshot-11-onboarding.png" alt="First-run onboarding page: Welcome to DeluluTab, live greeting preview, name field, theme, background and opening view choices" width="880" />
+  <img src="store/screenshot-11-onboarding.png" alt="First-run onboarding page: Welcome to DeluluTab, live greeting preview, name field, theme and opening view choices" width="880" />
 </p>
 
 <p align="center">
-  <sub><strong>First-run onboarding.</strong> One welcoming page with only the basics — live greeting preview, name, theme, background and opening view. Saved in the browser.</sub>
+  <sub><strong>First-run onboarding.</strong> One welcoming page with only the basics — live greeting preview, name, theme and opening view. Saved in the browser.</sub>
 </p>
 
 | Focus view | Command palette |
@@ -243,7 +244,7 @@ DeluluTab is **not listed in the Chrome Web Store**; installs are unpacked, stra
 2. Open `chrome://extensions`.
 3. Turn on **Developer mode** (top-right).
 4. Click **Load unpacked** and select the unzipped folder (or `dist/`).
-5. Open a new tab. A calm onboarding page welcomes you on the first visit — add your name, theme, background and opening view, then start exploring.
+5. Open a new tab. A calm onboarding page welcomes you on the first visit — add your name, theme and opening view, then start exploring. The Night earth live scene is on by default.
 
 ### Brave
 
@@ -357,6 +358,7 @@ The project is guided by a roadmap covering the shell, onboarding, keyboard UX, 
 | 11 | Full-codebase bug audit and reliability pass (v1.3.1) |
 | 12 | Final polish, screenshot gallery, metadata and performance verification (v1.3.2) |
 | 13 | Streamlined single-page onboarding experience (v1.3.3) |
+| 14 | Onboarding cleanup: keep default Night earth, drop background picker (v1.3.4) |
 
 ## FAQ
 

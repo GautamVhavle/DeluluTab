@@ -24,7 +24,7 @@ This type-checks, builds, then **fails** if any of these is wrong: manifest vers
 Unzip the release, open `chrome://extensions` or `brave://extensions`, enable Developer mode, **Load unpacked**, then open a new tab and check:
 
 - [ ] The page opens with no console errors (`F12`)
-- [ ] First run shows the single-page onboarding; the greeting preview updates as you type your name; Light/Gradient/Detailed choices save and persist after reload; Skip for now and Start my new tab both persist; Settings → About & help can replay it prefilled
+- [ ] First run shows the single-page onboarding without any background picker; the greeting preview updates as you type your name; Light/Detailed choices save and persist after reload, keeping the default Night earth backdrop; Skip for now and Start my new tab both persist; Settings → About & help can replay it prefilled
 - [ ] Search runs from the bar; `/` focuses it; `Tab` in the bar and `Alt+S` switch between Search and Ask, and Ask opens the chosen AI with the prompt; a new tab shows the recent query under the bar and Clear removes it
 - [ ] `⌘K` / `Ctrl+K` opens the command palette and can jump to a settings tab, toggle a widget and open a shortcut; `?` opens the keyboard shortcuts sheet
 - [ ] Switch Detailed → Focus → Detailed: the arrangement for that mode comes back
