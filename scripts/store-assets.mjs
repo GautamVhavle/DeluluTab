@@ -211,6 +211,18 @@ try {
     await context.close()
   }
 
+  // First-run onboarding page (fresh browser context, no saved state)
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'dark', reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(URL, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('heading', { name: 'Welcome to DeluluTab' }).waitFor({ timeout: 20000 })
+    await page.waitForTimeout(700)
+    await page.screenshot({ path: path.join(out, 'screenshot-11-onboarding.png') })
+    console.log('  store/screenshot-11-onboarding.png')
+    await context.close()
+  }
+
   const icon = readFileSync(path.join(root, 'public', 'icons', 'icon-128.png')).toString('base64')
   const tile = await browser.newPage({ viewport: { width: 440, height: 280 }, deviceScaleFactor: 1 })
   await tile.setContent(`<!doctype html><html><body style="margin:0;width:440px;height:280px;overflow:hidden;font-family:Inter,system-ui,sans-serif;
