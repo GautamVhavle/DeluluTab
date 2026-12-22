@@ -12,7 +12,6 @@ test.describe('onboarding page', () => {
     await page.getByLabel('Your name').fill('Gautam')
     await expect(dialog.getByText(/Gautam\s*$/).first()).toBeVisible()
     await dialog.getByRole('radio', { name: 'Light', exact: true }).click()
-    await dialog.getByRole('radio', { name: 'Gradient', exact: true }).click()
     await dialog.getByRole('radio', { name: 'Detailed', exact: true }).click()
     await dialog.getByRole('button', { name: /Start my new tab/ }).click()
 
@@ -25,7 +24,7 @@ test.describe('onboarding page', () => {
           return s ? [s.userName, s.theme, s.backgroundSource, s.layoutMode, s.onboarded].join('|') : ''
         }),
       )
-      .toBe('Gautam|light|gradient|detailed|true')
+      .toBe('Gautam|light|video|detailed|true')
 
     await page.reload()
     await expect(page.getByRole('dialog')).toHaveCount(0)

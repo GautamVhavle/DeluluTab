@@ -8,15 +8,9 @@ import { useHydrated } from '@/hooks/use-hydrated'
 import { useIsDark } from '@/hooks/use-theme'
 import { dateLabel } from '@/utils/clock'
 import { greetingFor } from '@/utils/greetings'
-import { useAppStore, type BackgroundSource } from '@/store/useAppStore'
+import { useAppStore } from '@/store/useAppStore'
 import { useOverlayPresence, useUiStore } from '@/store/uiStore'
 import { cn } from '@/utils/cn'
-
-const BACKGROUNDS: { id: Extract<BackgroundSource, 'video' | 'gradient' | 'solid'>; label: string; hint: string; swatch: string }[] = [
-  { id: 'video', label: 'Live scene', hint: 'Night earth', swatch: 'radial-gradient(120% 120% at 20% 20%, #38bdf8 0%, #0b1a3a 45%, #020617 100%)' },
-  { id: 'gradient', label: 'Gradient', hint: 'Drifting colours', swatch: 'radial-gradient(110% 110% at 0% 0%, #7c3aed 0%, transparent 60%), radial-gradient(100% 100% at 100% 100%, #06b6d4 0%, transparent 60%), #0b1020' },
-  { id: 'solid', label: 'Colour', hint: 'One calm flat tone', swatch: '#0b1020' },
-]
 
 const THEMES: { id: 'dark' | 'light'; label: string; hint: string; Icon: typeof Moon }[] = [
   { id: 'dark', label: 'Dark', hint: 'Calm at night', Icon: Moon },
@@ -39,7 +33,6 @@ export function WelcomeDialog() {
   const userName = useAppStore((s) => s.settings.userName)
   const theme = useAppStore((s) => s.settings.theme)
   const layoutMode = useAppStore((s) => s.settings.layoutMode)
-  const backgroundSource = useAppStore((s) => s.settings.backgroundSource)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const forcedOpen = useUiStore((s) => s.welcomeOpen)
   const setWelcomeOpen = useUiStore((s) => s.setWelcomeOpen)
@@ -190,35 +183,6 @@ export function WelcomeDialog() {
               </div>
 
               <div className="grid gap-2">
-                <span id="onboarding-bg-label" className="text-sm font-medium">Background</span>
-                <div role="radiogroup" aria-labelledby="onboarding-bg-label" className="grid grid-cols-3 gap-2">
-                  {BACKGROUNDS.map(({ id, label, hint, swatch }) => {
-                    const active = backgroundSource === id
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        aria-label={label}
-                        onClick={() => updateSettings({ backgroundSource: id })}
-                        className={cn(
-                          'grid gap-1.5 rounded-xl border p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                          active ? 'border-primary bg-primary/10' : 'hover:bg-accent/50',
-                        )}
-                      >
-                        <span aria-hidden className="h-10 w-full rounded-lg border border-black/10 shadow-inner" style={{ background: swatch }} />
-                        <span className="min-w-0">
-                          <span className="block truncate text-xs font-medium">{label}</span>
-                          <span className="block truncate text-[10px] text-muted-foreground">{hint}</span>
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <div className="grid gap-2">
                 <span id="onboarding-view-label" className="text-sm font-medium">Opening view</span>
                 <div role="radiogroup" aria-labelledby="onboarding-view-label" className="grid grid-cols-2 gap-2">
                   {VIEWS.map(({ id, label, hint, Icon }) => {
@@ -251,7 +215,7 @@ export function WelcomeDialog() {
 
               <p className="flex items-start gap-2 rounded-xl border bg-secondary/40 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
                 <Check className="mt-0.5 h-3 w-3 shrink-0 text-primary" aria-hidden />
-                <span>Everything here can be changed later from Settings or the command palette.</span>
+                <span>Your backdrop stays the default Night earth scene, and everything here can be changed later from Settings or the command palette.</span>
               </p>
             </div>
           </div>
