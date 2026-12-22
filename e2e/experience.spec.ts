@@ -200,6 +200,31 @@ test.describe('news and search history', () => {
     await expect(page.getByRole('region', { name: 'News' })).toHaveCount(0)
   })
 
+  test('news rail starts compact and shows every story on demand', async ({ page }) => {
+    await seedOnboarded(page, { settings: { layoutMode: 'detailed' } })
+    const feeds = /^https:\/\/(www\.)?(theverge\.com|feeds\.arstechnica\.com|feeds\.bbci\.co\.uk|www\.theguardian\.com|www\.technologyreview\.com|www\.nasa\.gov)\//
+    await page.route(feeds, (route) => {
+      const url = route.request().url()
+      const items = Array.from({ length: 12 }, (_, i) => `<item><title>Story ${i} for ${encodeURIComponent(url)}</title><link>https://example.com/story/${encodeURIComponent(url)}/${i}</link><description>Summary ${i}</description></item>`).join('')
+      return route.fulfill({
+        contentType: 'application/xml',
+        headers: { 'access-control-allow-origin': '*' },
+        body: `<rss><channel>${items}</channel></rss>`,
+      })
+    })
+    await page.goto('/')
+    const news = page.getByRole('region', { name: 'News' })
+    await expect(news).toBeVisible()
+    const links = news.locator('a[href^="https://example.com/story/"]')
+    await expect(links).toHaveCount(12)
+    const more = news.getByRole('button', { name: /Show \d+ more stor/ })
+    await expect(more).toBeVisible()
+    await more.click()
+    await expect.poll(() => links.count()).toBeGreaterThan(12)
+    await news.getByRole('button', { name: 'Show fewer stories' }).click()
+    await expect(links).toHaveCount(12)
+  })
+
   test('recent searches stay local and can be cleared', async ({ page }) => {
     await seedOnboarded(page)
     await page.goto('/')
