@@ -5,13 +5,13 @@ a footer that never glitches or covers content, a polished interface, and the mi
 turn it from a good dashboard into a great one. Each phase ships independently and is verified by
 `npm run typecheck`, `npm test`, `npm run e2e`, and `npm run package`.
 
-> **Status: all 12 phases complete.** Shipped as **v1.3.2** with 82 unit tests and 23 Playwright
+> **Status: all 13 phases complete.** Shipped as **v1.3.3** with 82 unit tests and 23 Playwright
 e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extension new-tab run.
 
 | Phase | Focus | Status |
 | --- | --- | --- |
 | 1 | Stable extension shell, bottom dock, error recovery, news toggle | ✅ Done |
-| 2 | First-run welcome wizard and toast notifications | ✅ Done |
+| 2 | First-run onboarding page and toast notifications | ✅ Done |
 | 3 | Command palette (⌘K) and keyboard shortcuts cheat sheet | ✅ Done |
 | 4 | Layout customization: edit mode, drag/resize, widget gallery, reset | ✅ Done |
 | 5 | Widget and search upgrades: Notes, Tasks, search history, polish | ✅ Done |
@@ -22,6 +22,7 @@ e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extensio
 | 10 | Tests, end-to-end checks and release verification | ✅ Done |
 | 11 | Follow-up bug audit and reliability pass (v1.3.1) | ✅ Done |
 | 12 | Final polish, screenshot gallery, metadata and performance verification (v1.3.2) | ✅ Done |
+| 13 | Streamlined single-page onboarding experience (v1.3.3) | ✅ Done |
 
 ---
 
@@ -39,7 +40,7 @@ e2e tests passing, a verified Manifest V3 package, and a clean unpacked-extensio
 
 ## Phase 2 — Onboarding and feedback
 
-- Add a first-run welcome wizard: name, theme, background, and layout, with a live preview through
+- Add a first-run onboarding flow: name, theme, background, and layout, with a live preview through
   the translucent dialog. It can be skipped and replayed from Settings.
 - Add a lightweight toast system (success / error / info) with an `aria-live` region, auto-dismiss,
   and a dismiss button, used by backup, layout and settings actions.
@@ -167,3 +168,19 @@ following leftovers. Each fix gets a focused regression test and ships in its ow
   back, weather/news caches write to local storage, ambient scene caches in Cache API, zero
   horizontal overflow at 320/390/768/1440 widths, and 82 unit + 23 e2e tests pass.
 - [x] Built and verified `release/DeluluTab-v1.3.2.zip` (92 files, 1,649 KB unpacked, 991 KB zip).
+
+---
+
+## Phase 13 — Streamlined onboarding page (v1.3.3)
+
+- [x] Replace the multi-step welcome wizard with one calm, welcoming onboarding page: brand hero,
+  live greeting preview, and only basic details/settings — your name, theme, background and opening
+  view. No advanced options or clutter.
+- [x] Save answers to the existing persisted store (localStorage in dev/preview, chrome.storage in
+  the installed extension) and mark onboarding complete so new tabs open straight to the dashboard.
+- [x] Keep replay from Settings → About & help and the command palette; replay prefills saved
+  values so people can adjust them without digging through Settings.
+- [x] Accessible form: labels, radio groups, keyboard submit, focus handling, responsive scroll
+  area with a pinned action footer; verified at 320×568.
+- [x] Update e2e onboarding tests to assert saved basic details in localStorage and persistence
+  across reloads; capture fresh onboarding screenshot and update README/RELEASING/About notes.

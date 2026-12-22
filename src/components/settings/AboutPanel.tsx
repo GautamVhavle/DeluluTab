@@ -101,6 +101,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
           <li>• Backups now include mini apps, and corrupt saved data recovers cleanly.</li>
           <li>• Reliability pass (1.3.1): live Spotify progress, chosen news providers, preset shortcut icons, sharper timers and no first-paint overflow.</li>
           <li>• Polish (1.3.2): compact news rail with Show more, photo placeholders, richer mini-app launcher, calmer edit previews and trimmed feed permissions.</li>
+          <li>• Onboarding (1.3.3): a single calm welcome page for name, theme, background and opening view, saved in your browser.</li>
         </ul>
       </Section>
     </div>
