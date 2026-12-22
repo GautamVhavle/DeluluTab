@@ -3,45 +3,69 @@ import { seedOnboarded } from './helpers'
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
 
-test.describe('welcome wizard', () => {
-  test('first visit guides setup and remembers it', async ({ page }) => {
+test.describe('onboarding page', () => {
+  test('first visit welcomes the user and saves basic details', async ({ page }) => {
     await page.goto('/')
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByRole('heading', { name: 'Welcome to DeluluTab' })).toBeVisible()
 
     await page.getByLabel('Your name').fill('Gautam')
-    await page.getByRole('button', { name: /Continue/ }).click()
-    await page.getByRole('radio', { name: 'Light' }).click()
-    await page.getByRole('button', { name: /Continue/ }).click()
-    await page.getByRole('radio', { name: 'Detailed' }).click()
-    await page.getByRole('button', { name: /Start exploring/ }).click()
+    await expect(dialog.getByText(/Gautam\s*$/).first()).toBeVisible()
+    await dialog.getByRole('radio', { name: 'Light', exact: true }).click()
+    await dialog.getByRole('radio', { name: 'Gradient', exact: true }).click()
+    await dialog.getByRole('radio', { name: 'Detailed', exact: true }).click()
+    await dialog.getByRole('button', { name: /Start my new tab/ }).click()
 
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Clock and greeting' })).toContainText('Gautam')
-    await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('delulutab:store') || '{}').state?.settings?.onboarded)).toBe(true)
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const s = JSON.parse(localStorage.getItem('delulutab:store') || '{}').state?.settings
+          return s ? [s.userName, s.theme, s.backgroundSource, s.layoutMode, s.onboarded].join('|') : ''
+        }),
+      )
+      .toBe('Gautam|light|gradient|detailed|true')
+
     await page.reload()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Clock and greeting' })).toContainText('Gautam')
   })
 
-  test('skip closes the wizard and keeps it closed', async ({ page }) => {
+  test('skip closes it, keeps defaults and remembers the visit', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('dialog')).toBeVisible()
-    await page.getByRole('button', { name: 'Skip' }).click()
+    await page.getByRole('button', { name: 'Skip for now' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('delulutab:store') || '{}').state?.settings?.onboarded)).toBe(true)
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const s = JSON.parse(localStorage.getItem('delulutab:store') || '{}').state?.settings
+          return s ? { onboarded: s.onboarded, userName: s.userName } : null
+        }),
+      )
+      .toEqual({ onboarded: true, userName: 'Cat' })
+    await page.reload()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
-  test('fits a short, narrow phone screen without clipping its buttons', async ({ page }) => {
+  test('fits a short, narrow phone screen with its main action reachable', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 })
     await page.goto('/')
-    const next = page.getByRole('button', { name: /Continue/ })
-    await expect(next).toBeVisible()
-    const box = (await next.boundingBox())!
+    await expect(page.getByRole('heading', { name: 'Welcome to DeluluTab' })).toBeVisible()
+    const start = page.getByRole('button', { name: /Start my new tab/ })
+    await expect(start).toBeVisible()
+    const box = (await start.boundingBox())!
     expect(box.y).toBeGreaterThanOrEqual(0)
     expect(box.y + box.height).toBeLessThanOrEqual(568)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow).toBeLessThanOrEqual(1)
+    // The welcome hero stays fully visible at the top; the form scrolls inside the card.
+    await expect(page.getByRole('heading', { name: 'Welcome to DeluluTab' })).toBeInViewport()
+    const scrollTop = await page.evaluate(() => document.querySelector('[role="dialog"] .overflow-y-auto')?.scrollTop)
+    expect(scrollTop).toBe(0)
+    await page.getByLabel('Your name').fill('Gautam')
+    await expect(page.getByLabel('Your name')).toHaveValue('Gautam')
   })
 })
 

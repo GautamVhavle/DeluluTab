@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-/** Pre-seeds persisted settings so tests start past the first-run welcome wizard. */
+/** Pre-seeds persisted settings so tests start past the first-run onboarding page. */
 export async function seedOnboarded(page: Page, state: Record<string, unknown> = {}) {
   await page.addInitScript((seed) => {
     try {
