@@ -3,23 +3,18 @@
   "name": "DeluluTab",
   "short_name": "DeluluTab",
   "description": "A calm new tab for Chrome and Brave: search, AI, chords, weather, widgets and a dashboard that stays yours.",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "minimum_chrome_version": "111",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "host_permissions": [
-    "https://techcrunch.com/*",
     "https://www.theverge.com/*",
     "https://feeds.arstechnica.com/*",
     "https://www.theguardian.com/*",
     "https://www.technologyreview.com/*",
     "https://feeds.bbci.co.uk/*",
-    "https://www.bbc.co.uk/*",
-    "https://www.bbc.com/*",
-    "https://hnrss.org/*",
     "https://www.nasa.gov/*",
-    "https://www.cnbc.com/*",
     "https://zenquotes.io/*",
     "https://quotable.vercel.app/*"
   ],
