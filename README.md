@@ -227,11 +227,6 @@ Captured from the v1.3.4 build with the feed proxies on, so real headlines and p
 | --- | --- |
 | ![Notes mini app with a Markdown scratchpad](store/screenshot-10-notes.png) | ![Detailed dashboard in light mode over a blue sky gradient](store/screenshot-9-light.png) |
 
-<p align="center">
-  <img src="store/screenshot-8-mobile.png" alt="Focus view on a 390×844 phone: clock, greeting, Search/Ask bar and bottom mode pill" width="260" /><br />
-  <sub><strong>Mobile Focus.</strong> 390×844, no horizontal overflow: clock, greeting, Search/Ask bar, mode pill and mini-apps button.</sub>
-</p>
-
 The store listing tile lives beside them at [store/promo-small-440x280.png](store/promo-small-440x280.png).
 
 ## Install

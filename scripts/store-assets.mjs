@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * README and store images from the running page: Focus, Detailed, command palette,
- * widget settings, keyboard shortcuts, mini apps, edit layout, mobile, light theme and
+ * widget settings, keyboard shortcuts, mini apps, edit layout, light theme and
  * the 440x280 promo tile, written to store/.
  *
  *   npm run store:assets
@@ -177,16 +177,6 @@ try {
     await page.waitForTimeout(700)
     await page.screenshot({ path: path.join(out, 'screenshot-5-edit-layout.png') })
     console.log('  store/screenshot-5-edit-layout.png')
-    await context.close()
-  }
-
-  // Mobile Focus
-  {
-    const context = await makeContext(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, store: seed({ layoutMode: 'focus' }, { notes: DEMO_NOTE }) })
-    const page = await context.newPage()
-    await waitForPage(page, 'focus')
-    await page.screenshot({ path: path.join(out, 'screenshot-8-mobile.png') })
-    console.log('  store/screenshot-8-mobile.png')
     await context.close()
   }
 

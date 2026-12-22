@@ -161,7 +161,7 @@ following leftovers. Each fix gets a focused regression test and ships in its ow
 - [x] Trimmed unused feed host permissions (TechCrunch, BBC web hosts, HNRSS, CNBC) from the
   manifest and the package verifier; only the 8 hosts actually queried remain.
 - [x] Store asset script now defaults to a Vite dev server (feed proxies make news/photos real)
-  and captures shortcuts, mini apps, Notes, mobile and light-theme screenshots in addition to
+  and captures shortcuts, mini apps, Notes and light-theme screenshots in addition to
   the original five views; all `store/` images regenerated.
 - [x] README populated with project metadata, refreshed badges, all screenshots, performance and
   caching measurements, and updated roadmap; About & help and RELEASING notes updated.
